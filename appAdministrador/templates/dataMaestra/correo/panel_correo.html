@@ -1,0 +1,233 @@
+{% extends 'base/base.html' %}
+
+{% load static %}
+
+{% block titulo %}MASTER - Correo{% endblock %}
+
+{% block extra_js %}
+    <script>
+        // Variable para almacenar el ID del último campo de texto que estuvo activo (con el foco)
+        let lastActiveElementId = 'id_cuerpo'; // Valor por defecto
+
+        // 1. Configurar Listeners para rastrear el foco
+        document.addEventListener('DOMContentLoaded', function() {
+            const asuntoInput = document.getElementById('id_asunto');
+            const cuerpoTextarea = document.getElementById('id_cuerpo');
+
+            // Actualiza la variable cada vez que uno de los campos obtiene el foco
+            if (asuntoInput) {
+                asuntoInput.addEventListener('focus', function() {
+                    lastActiveElementId = 'id_asunto';
+                });
+            }
+            if (cuerpoTextarea) {
+                cuerpoTextarea.addEventListener('focus', function() {
+                    lastActiveElementId = 'id_cuerpo';
+                });
+            }
+        });
+
+        /**
+         * Inserta un marcador de posición (tag) en el último campo de formulario que tuvo el foco.
+         * @param {string} tag - El marcador de posición a insertar (ej: '<FECHA>').
+         */
+        function insertTag(tag) {
+            // Usa el ID del último elemento activo para obtener el elemento
+            const input = document.getElementById(lastActiveElementId);
+
+            if (input) {
+                const start = input.selectionStart;
+                const end = input.selectionEnd;
+                const value = input.value;
+
+                // Inserta el tag en la posición de selección/cursor
+                input.value = value.substring(0, start) + tag + input.value.substring(end);
+
+                // Coloca el cursor al final del tag insertado
+                input.selectionStart = input.selectionEnd = start + tag.length;
+                
+                // Vuelve a enfocar el campo para que el usuario pueda seguir escribiendo
+                input.focus();
+            }
+        }
+    </script>
+{% endblock %}
+
+
+{% block contenido %}
+    <body class="bg-gray-900 text-gray-100 min-h-screen antialiased font-sans">
+
+        <main class="py-12 pb-20"> 
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <div class="flex justify-between items-center pb-8 border-b border-gray-800/50 mb-8">
+                    <h1 class="text-3xl font-extrabold text-white">
+                        CORREO
+                    </h1>
+                </div>
+                
+                <div class="py-6"> 
+                    
+                    <form id="plantilla-form" method="POST" action="{% url 'correo' %}"> 
+                        {% csrf_token %}
+
+                        <div class="space-y-6">
+                            
+                            <div>
+                                <label for="id_asunto" class="block text-base font-semibold text-gray-300 mb-2">Asunto del Correo</label>
+                                <input type="text" name="asunto" id="id_asunto" maxlength="255"
+                                    value="{{ valor_asunto|default:'' }}"
+                                    autocomplete="off"
+                                    class="block w-full px-4 py-3 border border-gray-600 bg-gray-700 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-white transition duration-150 sm:text-sm">
+                                {% if errores.asunto %}
+                                    <p class="mt-2 text-sm text-red-500 font-medium">{{ errores.asunto|safe }}</p>
+                                {% endif %}
+                            </div>
+
+                            <div>
+                                <label for="id_cuerpo" class="block text-base font-semibold text-gray-300 mb-2">Cuerpo del Correo</label>
+                                <textarea name="cuerpo" id="id_cuerpo" rows="20"
+                                    autocomplete="off"
+                                    class="block w-full px-4 py-3 border border-gray-600 bg-gray-700 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-white transition duration-150 sm:text-sm resize-y">{{ valor_cuerpo|default:'' }}</textarea>
+                                {% if errores.cuerpo %}
+                                    <p class="mt-2 text-sm text-red-500 font-medium">{{ errores.cuerpo|safe }}</p>
+                                {% endif %}
+
+                                <div class="mt-4 p-4 bg-gray-800/70 border border-gray-700 rounded-lg shadow-inner">
+                                    <h3 class="text-sm font-semibold text-white mb-3">
+                                        Etiquetas (Clic para insertar):
+                                    </h3>
+                                    
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-y-3 gap-x-6 text-xs sm:text-sm">
+                                        
+                                        <div class="flex items-start">
+                                            <code class="font-mono bg-gray-700/50 px-2 py-1 rounded text-indigo-300 whitespace-nowrap placeholder-tag"
+                                                 onclick="insertTag('<FECHA>')">
+                                                {'&lt;FECHA&gt;'}
+                                            </code>
+                                            <span class="text-gray-400 ml-2 pt-1">
+                                                Fecha actual
+                                            </span>
+                                        </div>
+                                        
+                                        <div class="flex items-start">
+                                            <code class="font-mono bg-gray-700/50 px-2 py-1 rounded text-indigo-300 whitespace-nowrap placeholder-tag"
+                                                 onclick="insertTag('<AÑO>')">
+                                                {'&lt;AÑO&gt;'}
+                                            </code>
+                                            <span class="text-gray-400 ml-2 pt-1">
+                                                Año actual
+                                            </span>
+                                        </div>
+
+                                        <div class="flex items-start">
+                                            <code class="font-mono bg-gray-700/50 px-2 py-1 rounded text-indigo-300 whitespace-nowrap placeholder-tag"
+                                                 onclick="insertTag('<CCPP-I>')">
+                                                {'&lt;CCPP-I&gt;'}
+                                            </code>
+                                            <span class="text-gray-400 ml-2 pt-1">
+                                                Identificador del CCPP
+                                            </span>
+                                        </div>
+
+                                        <div class="flex items-start">
+                                            <code class="font-mono bg-gray-700/50 px-2 py-1 rounded text-indigo-300 whitespace-nowrap placeholder-tag"
+                                                 onclick="insertTag('<CCPP-N>')">
+                                                {'&lt;CCPP-N&gt;'}
+                                            </code>
+                                            <span class="text-gray-400 ml-2 pt-1">
+                                                Nombre del CCPP
+                                            </span>
+                                        </div>
+
+                                        <div class="flex items-start">
+                                            <code class="font-mono bg-gray-700/50 px-2 py-1 rounded text-indigo-300 whitespace-nowrap placeholder-tag"
+                                                 onclick="insertTag('<UNIDAD>')">
+                                                {'&lt;UNIDAD&gt;'}
+                                            </code>
+                                            <span class="text-gray-400 ml-2 pt-1">
+                                                Nombre de la unidad
+                                            </span>
+                                        </div>
+
+                                        <div class="flex items-start">
+                                            <code class="font-mono bg-gray-700/50 px-2 py-1 rounded text-indigo-300 whitespace-nowrap placeholder-tag"
+                                                 onclick="insertTag('<UNIDAD-D>')">
+                                                {'&lt;UNIDAD-D&gt;'}
+                                            </code>
+                                            <span class="text-gray-400 ml-2 pt-1">
+                                                Descripción de la unidad
+                                            </span>
+                                        </div>
+
+                                        <div class="flex items-start">
+                                            <code class="font-mono bg-gray-700/50 px-2 py-1 rounded text-indigo-300 whitespace-nowrap placeholder-tag"
+                                                 onclick="insertTag('<INSPECCION>')">
+                                                {'&lt;INSPECCION&gt;'}
+                                            </code>
+                                            <span class="text-gray-400 ml-2 pt-1">
+                                                Nombre de la inspección
+                                            </span>
+                                        </div>
+
+                                        <div class="flex items-start">
+                                            <code class="font-mono bg-gray-700/50 px-2 py-1 rounded text-indigo-300 whitespace-nowrap placeholder-tag"
+                                                 onclick="insertTag('<INSPECCION-D>')">
+                                                {'&lt;INSPECCION-D&gt;'}
+                                            </code>
+                                            <span class="text-gray-400 ml-2 pt-1">
+                                                Descripción de la inspección
+                                            </span>
+                                        </div>
+
+                                        <div class="flex items-start">
+                                            <code class="font-mono bg-gray-700/50 px-2 py-1 rounded text-indigo-300 whitespace-nowrap placeholder-tag"
+                                                 onclick="insertTag('<INSPECCION-N>')">
+                                                {'&lt;INSPECCION-N&gt;'}
+                                            </code>
+                                            <span class="text-gray-400 ml-2 pt-1">
+                                                Notifica A de la Inspección
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="pt-4 mt-4 border-t border-gray-700">
+                                        <p class="text-sm font-semibold text-white mb-2">
+                                            Para incluir una imagen en el cuerpo del correo:
+                                        </p>
+                                        <div class="flex items-center">
+                                            <code class="font-mono bg-gray-700/50 px-2 py-1 rounded text-indigo-300 whitespace-nowrap placeholder-tag"
+                                                 onclick="insertTag('<LOGO>')">
+                                                {'&lt;LOGO&gt;'}
+                                            </code>
+                                            <span class="text-sm text-gray-400 ml-2">
+                                                Imagen en el cuerpo del correo
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-10 pt-6 border-t border-gray-800/50 hidden sm:block"> 
+                            <button type="submit"
+                                    class="w-full inline-flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-lg text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out">
+                                Guardar Plantilla de Correo
+                            </button>
+                        </div>
+                    </form>
+                    
+                </div>
+            </div>
+        </main>
+
+        <div class="fixed bottom-0 left-0 w-full z-50 bg-gray-900 shadow-2xl p-4 sm:hidden">
+            <button type="submit" form="plantilla-form"
+                class="w-full inline-flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-lg text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out">
+                Guardar Plantilla de Correo
+            </button>
+        </div>
+
+    </body>
+{% endblock %}

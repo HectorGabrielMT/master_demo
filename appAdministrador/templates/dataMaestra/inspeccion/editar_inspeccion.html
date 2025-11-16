@@ -1,0 +1,157 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}MASTER - Editar Inspección{% endblock %}
+
+{% block extra_head %}
+    <style>
+        /* Estilos CSS específicos para el input de color, copiados de la plantilla de registro */
+        .color-input-fix::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        .color-input-fix::-webkit-color-swatch {
+            border: none;
+            border-radius: 6px;
+        }
+        .color-input-fix {
+            height: 40px; /* Match height of other inputs */
+            padding: 2px;
+            /* Override default browser styling for consistency */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+    </style>
+{% endblock %}
+
+{% block contenido %}
+    <body class="bg-gray-900 text-gray-100 min-h-screen antialiased font-sans">
+
+        <main class="py-12">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+
+                <div class="flex justify-between items-center pb-8 border-b border-gray-800/50 mb-8">
+                    <h1 class="text-3xl font-extrabold text-white">
+                        EDITAR INSPECCIÓN
+                    </h1>
+
+                    <a href="{% url 'inspecciones' %}"
+                    class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-indigo-300 bg-gray-800 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out">
+                        <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H16a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+                        </svg>
+                        Volver 
+                    </a>
+                </div>
+
+                {# Contenedor principal del formulario de EDICIÓN #}
+                <div class="py-6">
+
+                    {# La URL 'editar_inspeccion' requiere el ID de la inspección #}
+                    <form method="POST" action="{% url 'editar_inspeccion' inspeccion.id %}">
+                        {% csrf_token %}
+
+                        <div class="space-y-8">
+
+                            {# Sección de campos pequeños (Código y Color) - En una sola fila #}
+                            <div class="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-8">
+
+                                {# CAMPO: CÓDIGO Y COLOR #}
+                                <div>
+                                    <div class="flex items-end justify-start space-x-4">
+                                        
+                                        {# Código Input (1 character max) #}
+                                        <div class="flex-shrink-0 w-20"> 
+                                            <label for="id_codigo" class="block text-sm font-semibold text-gray-300 mb-1">Código</label>
+                                            <input type="text" name="codigo" id="id_codigo" maxlength="1"
+                                                {# CORRECCIÓN: Usando inspeccion.codigo_inspeccion #}
+                                                value="{{ valor_codigo|default:inspeccion.codigo_inspeccion|default:'' }}" 
+                                                autocomplete="off"
+                                                class="block w-full px-3 py-2 text-center border border-gray-600 bg-gray-700 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-white transition duration-150 sm:text-sm uppercase font-bold">
+                                            {% if errores.codigo %}
+                                                <p class="mt-1 text-sm text-red-500 font-medium">{{ errores.codigo|safe }}</p>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        {# Color Input - Fixed small width #}
+                                        <div class="w-24"> 
+                                            <label for="id_color_inspeccion" class="block text-sm font-semibold text-gray-300 mb-1">Color</label>
+                                            <input type="color" name="color_inspeccion" id="id_color_inspeccion"
+                                                {# CORRECCIÓN: Usando inspeccion.color_inspeccion #}
+                                                value="{{ valor_color_inspeccion|default:inspeccion.color_inspeccion|default:'#6366f1' }}"
+                                                class="block w-full border border border-gray-600 bg-gray-700 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-white transition duration-150 cursor-pointer color-input-fix">
+                                            {% if errores.color_inspeccion %}
+                                                <p class="mt-1 text-sm text-red-500 font-medium">{{ errores.color_inspeccion|safe }}</p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                {# Dejamos la segunda columna vacía #}
+                                <div></div> 
+                            </div>
+                            
+                            
+                            {# CAMPO: NOMBRE (100% del ancho) #}
+                            <div class="space-y-6">
+                                <div>
+                                    <label for="id_nombre" class="block text-sm font-semibold text-gray-300 mb-1">Nombre</label>
+                                    <input type="text" name="nombre" id="id_nombre" maxlength="255"
+                                        {# CORRECCIÓN: Usando inspeccion.nombre_inspeccion #}
+                                        value="{{ valor_nombre|default:inspeccion.nombre_inspeccion|default:'' }}"
+                                        autocomplete="off"
+                                        class="block w-full px-4 py-2 border border-gray-600 bg-gray-700 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-white transition duration-150 sm:text-sm">
+                                    {% if errores.nombre %}
+                                        <p class="mt-1 text-sm text-red-500 font-medium">{{ errores.nombre|safe }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            {# Divisor #}
+                            <div class="border-t border-gray-800/50 pt-8"></div>
+                            
+                            {# Sección de campos largos (Notifica y Descripción) #}
+                            <div class="space-y-6">
+                            
+                                {# CAMPO: NOTIFICA (100% de ancho) #}
+                                <div>
+                                    <label for="id_notifica" class="block text-sm font-semibold text-gray-300 mb-1">Notifica</label>
+                                    <input type="text" name="notifica" id="id_notifica" maxlength="100"
+                                        {# CORRECCIÓN: Usando inspeccion.notificacionA_inspeccion #}
+                                        value="{{ valor_notifica|default:inspeccion.notificacionA_inspeccion|default:'' }}"
+                                        autocomplete="off"
+                                        class="block w-full px-4 py-2 border border border-gray-600 bg-gray-700 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-white transition duration-150 sm:text-sm">
+                                    {% if errores.notifica %}
+                                        <p class="mt-1 text-sm text-red-500 font-medium">{{ errores.notifica|safe }}</p>
+                                    {% endif %}
+                                </div>
+
+                                {# CAMPO: DESCRIPCIÓN (100% de ancho) #}
+                                <div>
+                                    <label for="id_descripcion" class="block text-sm font-semibold text-gray-300 mb-1">Descripción</label>
+                                    <textarea name="descripcion" id="id_descripcion" rows="4" maxlength="255"
+                                                autocomplete="off"
+                                                {# CORRECCIÓN: Usando inspeccion.descripcion_inspeccion #}
+                                                class="block w-full px-4 py-2 border border-gray-600 bg-gray-700 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-white transition duration-150 sm:text-sm resize-none">{{ valor_descripcion|default:inspeccion.descripcion_inspeccion|default:'' }}</textarea>
+                                    {% if errores.descripcion %}
+                                        {# CORRECCIÓN: Usando errores.descripcion #}
+                                        <p class="mt-1 text-sm text-red-500 font-medium">{{ errores.descripcion|safe }}</p>
+                                    {% endif %}
+                                </div>
+
+                            </div>
+                        </div>
+
+                        {# Botón de Guardar Cambios #}
+                        <div class="mt-10 pt-6 border-t border-gray-800/50">
+                           <button type="submit"
+                                class="w-full inline-flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-lg text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out">
+                                Guardar cambios
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </main>
+    </body>
+{% endblock %}

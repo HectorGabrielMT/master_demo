@@ -1,0 +1,353 @@
+{% extends 'base/base.html' %}
+
+{% block titulo %}MASTER - Ordenar Capítulos{% endblock %}
+
+{% block extra_head %}
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    {# Importación de Font Awesome para los íconos #}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    {# Importación de SortableJS para arrastrar y soltar #}
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        'form-bg': '#1f2937', // gray-800
+                        'input-border': '#374151', // gray-700
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        /* Estilos para el elemento que se puede arrastrar (SOLO CAPÍTULOS) */
+        .drag-handle {
+            cursor: grab;
+            transition: color 0.15s;
+        }
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+        /* Estilo de la fila fantasma mientras se mueve */
+        .sortable-ghost {
+            background-color: #374151 !important; /* gray-700 */
+            opacity: 0.7;
+            border-top: 2px solid #6366f1; /* indigo-500 */
+            border-bottom: 2px solid #6366f1; /* indigo-500 */
+        }
+        /* Estilo para la fila de capítulo seleccionada */
+        .selected-chapter-row {
+            background-color: #4f46e5 !important; /* indigo-600 */
+        }
+        /* Estilo para el botón de estado (temporal) */
+        .status-button {
+            transition: all 0.2s ease-in-out;
+        }
+    </style>
+{% endblock %}
+
+{% block contenido %}
+    <body class="bg-gray-900 text-gray-100 min-h-screen antialiased font-sans">
+
+        <main class="py-12">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+
+                {# --- ENCABEZADO MODIFICADO: Título y Botón de ESTADO --- #}
+                <div class="flex justify-between items-center pb-8 border-b border-gray-800/50 mb-6">
+                    <h1 class="text-3xl font-extrabold text-white">
+                        ORDENAR CAPÍTULOS Y UNIDADES
+                    </h1>
+                    {# El botón 'Guardar Orden' ha sido reemplazado por un indicador de estado #}
+                    <div id="status-indicator"
+                        class="status-button inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-gray-500 transition duration-150 ease-in-out">
+                        <i class="fas fa-check-circle mr-2"></i> Orden Guardada
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                    {# --- SECCIÓN 1: CAPÍTULOS (ARRAGRABLE) --- #}
+                    <section>
+                        <h2 class="text-xl font-bold text-indigo-400 mb-4">
+                            Capítulos (Arrastrar para Reordenar)
+                        </h2>
+                        
+                        <div class="shadow overflow-hidden border border-gray-700 sm:rounded-lg">
+                            <table class="min-w-full divide-y divide-gray-700">
+                                <thead class="bg-gray-800">
+                                    <tr>
+                                        <th scope="col" class="px-3 py-3 w-10 text-center text-xs font-medium text-gray-400 uppercase tracking-wider"></th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Nombre del Capítulo</th>
+                                    </tr>
+                                </thead>
+                                
+                                <tbody class="bg-gray-800 divide-y divide-gray-700" id="sortable-chapters">
+                                    {# Bucle de Django para Capítulos #}
+                                    {% for item in capitulos %}
+                                    <tr class="chapter-row hover:bg-gray-700 transition duration-150 ease-in-out cursor-pointer" 
+                                        data-id="{{ item.id }}" 
+                                        data-nombre="{{ item.nombre }}">
+                                        {# Columna de arrastre (drag handle) #}
+                                        <td class="px-3 py-4 w-10 text-center text-gray-400 drag-handle">
+                                            <i class="fas fa-grip-lines text-base"></i>
+                                        </td>
+                                        {# Contenido: Nombre del Capítulo (APLICANDO TRUNCADO) #}
+                                        <td class="px-6 py-4 text-sm font-medium text-gray-100 truncate max-w-xs">
+                                            {{ item.nombre }}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                    
+                                    {# Muestra un mensaje si no hay capítulos #}
+                                    {% if not capitulos %}
+                                        <tr><td colspan="2" class="px-6 py-4 text-center text-gray-400">No hay capítulos para mostrar.</td></tr>
+                                    {% endif %}
+                                    
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    {# --- SECCIÓN 2: UNIDADES (SÓLO INFORMATIVA) --- #}
+                    <section>
+                        <h2 id="units-title" class="text-xl font-bold text-indigo-400 mb-4">Unidades (Información del Capítulo Seleccionado)</h2>
+                        
+                        <div class="shadow overflow-hidden border border-gray-700 sm:rounded-lg">
+                            <table class="min-w-full divide-y divide-gray-700">
+                                <thead class="bg-gray-800">
+                                    <tr>
+                                        {# Única columna de contenido #}
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">Nombre de la Unidad</th>
+                                    </tr>
+                                </thead>
+                                
+                                {# Cuerpo de la tabla para las Unidades #}
+                                <tbody class="bg-gray-800 divide-y divide-gray-700" id="units-table-body">
+                                    <tr>
+                                        <td colspan="1" id="unit-placeholder" class="px-6 py-4 text-center text-gray-400">
+                                            Haz clic en un capítulo a la izquierda para cargar sus unidades.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                    
+                </div>
+
+            </div>
+        </main>
+
+
+<script>
+    // 1. Variables Globales y Data
+    // ASUME que 'unidades' es un JSON con el campo 'capitulo_nombre' y 'unidad_nombre'
+    // E.g., [{id: 1, capitulo_nombre: "Intro", unidad_nombre: "Uni 1", orden: 1}, ...]
+    const ALL_UNITS_DATA = {{ unidades|safe }}; // Data de Django
+    const chaptersList = document.getElementById('sortable-chapters');
+    const unitsListBody = document.getElementById('units-table-body');
+    const unitsTitle = document.getElementById('units-title');
+    const statusIndicator = document.getElementById('status-indicator'); // Nuevo elemento de estado
+    
+    // Variable para gestionar si hay una solicitud en curso (evitar doble guardado)
+    let isSaving = false; 
+
+    // Al cargar, el orden inicial es el orden actual del DOM
+    let CURRENT_CHAPTERS_ORDER = Array.from(chaptersList.children).map(row => row.getAttribute('data-nombre'));
+
+
+    // 2. Funciones de Ayuda
+    
+    // Función para mostrar el estado de guardado
+    function showStatus(type, message, iconClass, bgColor) {
+        statusIndicator.innerHTML = `<i class="${iconClass} mr-2"></i> ${message}`;
+        
+        // Quitar clases de color anteriores y añadir la nueva
+        statusIndicator.classList.remove('bg-gray-500', 'bg-yellow-500', 'bg-indigo-600', 'bg-red-600');
+        statusIndicator.classList.add(bgColor);
+    }
+    
+    // Estado inicial (Orden Guardada)
+    function showSavedStatus() {
+        showStatus('saved', 'Orden Guardada', 'fas fa-check-circle', 'bg-gray-500');
+    }
+
+    function showSavingStatus() {
+        showStatus('saving', 'Guardando...', 'fas fa-spinner fa-spin', 'bg-yellow-500');
+    }
+    
+    function showSuccessStatus() {
+        showStatus('success', '¡Orden Actualizada!', 'fas fa-thumbs-up', 'bg-indigo-600');
+        // Vuelve a 'Orden Guardada' después de un breve tiempo
+        setTimeout(showSavedStatus, 3000); 
+    }
+    
+    function showErrorStatus(error) {
+        const msg = error.length > 30 ? 'Error al guardar (ver consola)' : error;
+        showStatus('error', `Error: ${msg}`, 'fas fa-times-circle', 'bg-red-600');
+        // Vuelve a 'Orden Guardada' (o al último estado conocido) después de un breve tiempo
+        setTimeout(showSavedStatus, 5000);
+    }
+
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+
+    // NUEVA FUNCIÓN DE GUARDADO (se llama automáticamente)
+    async function saveNewChapterOrder() {
+        if (isSaving) {
+            console.log('Guardado en curso, omitiendo nueva solicitud.');
+            return;
+        }
+        
+        isSaving = true;
+        showSavingStatus(); 
+
+        // 1. Obtener el orden actual del DOM
+        const newOrder = Array.from(chaptersList.children)
+            .map(row => row.getAttribute('data-nombre'));
+        
+        const dataToSend = {
+            chapters_order: newOrder,
+        };
+        
+        try {
+            const response = await fetch('/ordenar_capitulos/', { // Asegúrate de que esta URL sea la correcta
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken'),
+                },
+                body: JSON.stringify(dataToSend),
+            });
+            
+            if (response.ok) {
+                showSuccessStatus(); 
+                // Actualizar la variable global de orden (opcional, pero útil para referencia)
+                CURRENT_CHAPTERS_ORDER = newOrder; 
+            
+            } else {
+                const errorData = await response.json().catch(() => ({}));
+                const errorMessage = errorData.error || `Error ${response.status}: No se pudo guardar el orden.`;
+                console.error(errorMessage);
+                showErrorStatus(errorMessage);
+            }
+
+        } catch (error) {
+            console.error('Error de red al guardar:', error);
+            showErrorStatus('Error de red');
+        } finally {
+            isSaving = false;
+        }
+    }
+
+
+    // 3. Filtrado y Renderizado de Unidades (SOLO INFORMATIVO)
+    function renderUnits(chapterName) {
+        // Truncado para el título de la sección de unidades
+        const MAX_TITLE_LENGTH = 40; 
+        let truncatedChapterName = chapterName;
+        
+        if (chapterName.length > MAX_TITLE_LENGTH) {
+            truncatedChapterName = chapterName.substring(0, MAX_TITLE_LENGTH) + '...';
+        }
+        
+        // Filtrar y ordenar por el campo 'orden'
+        const unitsToRender = ALL_UNITS_DATA
+            .filter(unit => unit.capitulo_nombre === chapterName)
+            .sort((a, b) => a.orden - b.orden); 
+
+        let unitsHtml = '';
+        
+        if (unitsToRender.length === 0) {
+            unitsHtml = `
+                <tr>
+                    <td colspan="1" class="px-6 py-4 text-center text-gray-400">
+                        No hay unidades asociadas a este capítulo.
+                    </td>
+                </tr>
+            `;
+        } else {
+            unitsHtml = unitsToRender.map(unit => `
+                <tr class="unit-row hover:bg-gray-700 transition duration-150 ease-in-out">
+                    <td class="px-6 py-4 text-sm font-medium text-gray-100 truncate">
+                        ${unit.unidad_nombre}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        unitsListBody.innerHTML = unitsHtml;
+        unitsTitle.textContent = `Unidades: ${truncatedChapterName}`; 
+    }
+
+
+    // 4. Inicialización y Eventos
+
+    document.addEventListener('DOMContentLoaded', () => {
+        
+        // Mostrar el estado inicial
+        showSavedStatus();
+        
+        // 4.1. Inicializar SortableJS para Capítulos
+        if(chaptersList) {
+            new Sortable(chaptersList, {
+                animation: 150,
+                // Usamos el handle en el <td>, pero el botón solo tiene texto ahora.
+                handle: '.drag-handle',
+                ghostClass: 'sortable-ghost',
+                
+                onEnd: function (evt) {
+                    // Ejecutar la función de guardado si hubo un cambio de posición
+                    if (evt.oldIndex !== evt.newIndex) {
+                        saveNewChapterOrder();
+                    }
+                },
+            });
+        }
+
+
+        // 4.2. Manejar el clic en la fila del Capítulo
+        chaptersList.addEventListener('click', (event) => {
+            const row = event.target.closest('.chapter-row');
+            if (!row) return;
+
+            // Desseleccionar la fila anterior
+            chaptersList.querySelectorAll('.chapter-row').forEach(r => {
+                r.classList.remove('selected-chapter-row');
+            });
+
+            // Seleccionar la fila actual
+            row.classList.add('selected-chapter-row');
+            
+            const chapterName = row.getAttribute('data-nombre');
+            renderUnits(chapterName);
+        });
+        
+        
+        // 4.3. ELIMINADA la Lógica al hacer clic en el botón de Guardar, 
+        // ya que el guardado es automático en el onEnd de SortableJS.
+    });
+</script>
+    </body>
+{% endblock %}

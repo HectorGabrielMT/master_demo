@@ -1,0 +1,64 @@
+
+/* Estilos para ocultar controles de input[type="number"] */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+input[type="number"] {
+    -moz-appearance: textfield;
+}
+/* Elimina el borde de enfoque por defecto del navegador */
+input:focus, textarea:focus, select:focus {
+    outline: none;
+}
+
+
+/* Estilo personalizado para botones normales */
+.boton-normal {
+    background-color: rgb(79 70 229); /* Verde esmeralda */
+}
+
+
+/* Estilo para truncar texto con puntos suspensivos */
+.truncate-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Estilo para el Tooltip (basado en un hover simple) */
+.tooltip-container {
+    position: relative;
+    display: inline-block;
+}
+
+.tooltip-text {
+    visibility: hidden;
+    width: 300px; /* Ancho fijo para el tooltip */
+    background-color: #374151; /* gray-700 */
+    color: #fff;
+    text-align: left;
+    border-radius: 6px;
+    padding: 8px;
+    position: absolute;
+    z-index: 60; /* Mayor que el modal y otros elementos */
+    bottom: 100%; /* Posición encima */
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none; /* No interfiere con el clic del ratón */
+    border: 1px solid #4b5563; /* gray-600 */
+}
+
+.tooltip-container:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* Hace que las etiquetas de código se vean cliqueables */
+.placeholder-tag {
+    cursor: pointer;
+    transition: background-color 0.15s;
+}

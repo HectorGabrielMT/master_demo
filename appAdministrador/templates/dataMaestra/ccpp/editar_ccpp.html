@@ -1,0 +1,385 @@
+{% extends 'base/base.html' %}
+ 
+{% load static %}
+
+{% block titulo %}MASTER - Editar CCPP{% endblock %}
+
+{% block contenido %}
+
+    <body class="bg-gray-900 text-gray-100 min-h-screen antialiased font-sans">
+
+        <main class="py-12">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+
+                <div class="flex justify-between items-center pb-8 border-b border-gray-800/50 mb-8">
+                    <h1 class="text-3xl font-extrabold text-white">
+                        DETALLE DE CCPP:  <span class="font-bold text-indigo-300">{{ id_ccpp_val|default:'' }}</span>
+                    </h1>
+
+                    <a href="{% url 'ccpp' %}"
+                        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-indigo-300 bg-gray-800 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out">
+                        <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H16a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+                        </svg>
+                        Volver
+                    </a>
+                </div>
+
+                <div class="py-6">
+
+                    <form method="POST" action="{% url 'editar_ccpp' ccpp.id %}" id="edit-ccpp-form" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <input type="hidden" name="periodo" id="hidden_id_periodo" value="{{ valor_periodo|default:'' }}">
+                        <div class="space-y-8">
+
+                            <div class="sm:col-span-2">
+                                <div class="flex items-center">
+                                    <input id="id_ccpp_habilitada" name="habilitada" type="checkbox" 
+                                        {% if habilitada_val or habilitada_val is None %}checked{% endif %}
+                                        class="h-5 w-5 text-indigo-500 border-gray-600 bg-gray-700 rounded focus:ring-indigo-500">
+                                    <label for="id_ccpp_habilitada" class="ml-3 block text-base font-bold text-gray-300">CCPP Habilitada</label>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-8">
+
+                                <div class="sm:col-span-2">
+                                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-x-6">
+                                        
+                                        <div class="lg:col-span-4">
+                                            <label for="id_ccpp" class="block text-sm font-semibold text-gray-300 mb-1">ID CCPP</label>
+                                            <input disabled type="text" name="id_ccpp" id="id_ccpp"
+                                                value="{{ id_ccpp_val|default:'' }}"
+                                                autocomplete="off"
+                                                class="block w-full px-4 py-2 border border-gray-600 bg-gray-700 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-white placeholder-gray-500 transition duration-150 sm:text-sm">
+                                            {% if errores.id_ccpp %}
+                                                <p class="mt-1 text-sm text-red-500 font-medium">{{ errores.id_ccpp|safe }}</p>
+                                            {% endif %}
+                                        </div>
+
+                                        <div class="lg:col-span-8 mt-6 lg:mt-0">
+                                            <label for="id_ccpp_residencial" class="block text-sm font-semibold text-gray-300 mb-1">CCPP Residencial</label>
+                                            <input type="text" name="ccpp_residencial" id="id_ccpp_residencial" maxlength="100"
+                                                value="{{ ccpp_residencial_val|default:'' }}"
+                                                autocomplete="off"
+                                                class="block w-full px-4 py-2 border border-gray-600 bg-gray-700 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-white placeholder-gray-500 transition duration-150 sm:text-sm">
+                                            {% if errores.ccpp_residencial %}
+                                                <p class="mt-1 text-sm text-red-500 font-medium">{{ errores.ccpp_residencial|safe }}</p>
+                                            {% endif %}
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                <div class="sm:col-span-2">
+                                    <div class="grid grid-cols-3 gap-x-8">
+                                        
+                                        <div>
+                                            <label for="id_fecha_entrega" class="block text-sm font-semibold text-gray-300 mb-1">Fecha de entrega</label>
+                                            <input type="date" name="fecha_entrega" id="id_fecha_entrega"
+                                                value="{{ fecha_entrega_val|default:'' }}"
+                                                autocomplete="off"
+                                                class="block w-full px-4 py-2 border border-gray-600 bg-gray-700 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-white placeholder-gray-500 transition duration-150 sm:text-sm">
+                                            {% if errores.fecha_entrega %}
+                                                <p class="mt-1 text-sm text-red-500 font-medium">{{ errores.fecha_entrega|safe }}</p>
+                                            {% endif %}
+                                        </div>
+
+                                        <div>
+                                            <label for="id_cant_anos" class="block text-sm font-semibold text-gray-300 mb-1">Cantidad de años</label>
+                                            <input type="number" name="cant_anos" id="id_cant_anos"
+                                                value="{{ cant_anos_val|default:'' }}"
+                                                min="0"
+                                                autocomplete="off"
+                                                class="block w-full px-4 py-2 border border-gray-600 bg-gray-700 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-white placeholder-gray-500 transition duration-150 sm:text-sm">
+                                            {% if errores.cant_anos %}
+                                                <p class="mt-1 text-sm text-red-500 font-medium">{{ errores.cant_anos|safe }}</p>
+                                            {% endif %}
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-sm font-semibold text-gray-300 mb-1">Período</label>
+                                            <div id="periodo_display"
+                                                class="block w-full px-4 py-2 border border-gray-600 bg-gray-700/50 rounded-lg shadow-sm text-white transition duration-150 sm:text-sm min-h-[40px] flex items-center">
+                                                {{ valor_periodo|default:'' }}
+                                            </div>
+                                            {% if errores.periodo %}
+                                                <p class="mt-1 text-sm text-red-500 font-medium">{{ errores.periodo|safe }}</p>
+                                            {% endif %}
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                <div class="sm:col-span-2">
+                                    <label for="id_direccion" class="block text-sm font-semibold text-gray-300 mb-1">Dirección</label>
+                                    <input type="text" name="direccion" id="id_direccion" maxlength="200"
+                                        value="{{ direccion_val|default:'' }}"
+                                        autocomplete="off"
+                                        class="block w-full px-4 py-2 border border-gray-600 bg-gray-700 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-white placeholder-gray-500 transition duration-150 sm:text-sm">
+                                    {% if errores.direccion %}
+                                        <p class="mt-1 text-sm text-red-500 font-medium">{{ errores.direccion|safe }}</p>
+                                    {% endif %}
+                                </div>
+
+                            </div>
+
+                            <div class="border-t border-gray-700 pt-8"></div>
+
+                            <div class="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-8">
+
+                                <div>
+                                    <label for="id_operario_comunidad" class="block text-sm font-semibold text-gray-300 mb-1">Operario Comunidad</label>
+                                    <textarea name="operario_comunidad" id="id_operario_comunidad" rows="4" maxlength="200"
+                                        autocomplete="off"
+                                        class="block w-full px-4 py-2 border border-gray-600 bg-gray-700 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-white placeholder-gray-500 transition duration-150 sm:text-sm resize-none">{{ operario_comunidad_val|default:'' }}</textarea>
+                                    {% if errores.operario_comunidad %}
+                                        <p class="mt-1 text-sm text-red-500 font-medium">{{ errores.operario_comunidad|safe }}</p>
+                                    {% endif %}
+                                </div>
+
+                                <div>
+                                    <label for="id_empresa_especializada" class="block text-sm font-semibold text-gray-300 mb-1">Empresa Especializada</label>
+                                    <textarea name="empresa_especializada" id="id_empresa_especializada" rows="4" maxlength="200"
+                                        autocomplete="off"
+                                        class="block w-full px-4 py-2 border border-gray-600 bg-gray-700 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-white placeholder-gray-500 transition duration-150 sm:text-sm resize-none">{{ empresa_especializada_val|default:'' }}</textarea>
+                                    {% if errores.empresa_especializada %}
+                                        <p class="mt-1 text-sm text-red-500 font-medium">{{ errores.empresa_especializada|safe }}</p>
+                                    {% endif %}
+                                </div>
+
+                                <div>
+                                    <label for="id_administracion_edificio" class="block text-sm font-semibold text-gray-300 mb-1">Administración del edificio</label>
+                                    <textarea name="administracion_edificio" id="id_administracion_edificio" rows="4" maxlength="200"
+                                        autocomplete="off"
+                                        class="block w-full px-4 py-2 border border-gray-600 bg-gray-700 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-white placeholder-gray-500 transition duration-150 sm:text-sm resize-none">{{ administracion_edificio_val|default:'' }}</textarea>
+                                    {% if errores.administracion_edificio %}
+                                        <p class="mt-1 text-sm text-red-500 font-medium">{{ errores.administracion_edificio|safe }}</p>
+                                    {% endif %}
+                                </div>
+
+                                <div>
+                                    <label for="id_tecnico_especialista" class="block text-sm font-semibold text-gray-300 mb-1">Técnico Especialista</label>
+                                    <textarea name="tecnico_especialista" id="id_tecnico_especialista" rows="4" maxlength="200"
+                                        autocomplete="off"
+                                        class="block w-full px-4 py-2 border border-gray-600 bg-gray-700 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-white placeholder-gray-500 transition duration-150 sm:text-sm resize-none">{{ tecnico_especialista_val|default:'' }}</textarea>
+                                    {% if errores.tecnico_especialista %}
+                                        <p class="mt-1 text-sm text-red-500 font-medium">{{ errores.tecnico_especialista|safe }}</p>
+                                    {% endif %}
+                                </div>
+
+                                <div>
+                                    <label for="id_tecnico_cabecera" class="block text-sm font-semibold text-gray-300 mb-1">Técnico de cabecera</label>
+                                    <textarea name="tecnico_cabecera" id="id_tecnico_cabecera" rows="4" maxlength="200"
+                                        autocomplete="off"
+                                        class="block w-full px-4 py-2 border border-gray-600 bg-gray-700 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-white placeholder-gray-500 transition duration-150 sm:text-sm resize-none">{{ tecnico_cabecera_val|default:'' }}</textarea>
+                                    {% if errores.tecnico_cabecera %}
+                                        <p class="mt-1 text-sm text-red-500 font-medium">{{ errores.tecnico_cabecera|safe }}</p>
+                                    {% endif %}
+                                </div>
+
+                                <div>
+                                    <label for="id_copia_oculta" class="block text-sm font-semibold text-gray-300 mb-1">Copia oculta</label>
+                                    <textarea name="copia_oculta" id="id_copia_oculta" rows="4" maxlength="200"
+                                        autocomplete="off"
+                                        class="block w-full px-4 py-2 border border-gray-600 bg-gray-700 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500 text-white placeholder-gray-500 transition duration-150 sm:text-sm resize-none">{{ copia_oculta_val|default:'' }}</textarea>
+                                    {% if errores.copia_oculta %}
+                                        <p class="mt-1 text-sm text-red-500 font-medium">{{ errores.copia_oculta|safe }}</p>
+                                    {% endif %}
+                                </div>
+
+                                <div class="sm:col-span-2 mt-4 text-center">
+                                    <label for="id_imagen_ccpp" class="block text-sm font-semibold text-gray-300 mb-1">Imagen de CCPP</label>
+                                    
+                                    <div class="mt-1 inline-block">
+                                        <div id="image-preview-container"
+                                            class="h-48 w-48 rounded-lg bg-gray-800 flex items-center justify-center overflow-hidden border-2 border-indigo-500/50 mx-auto">
+                                            {% if ccpp.imagen %}
+                                                <img id="image-preview" src="{{ ccpp.imagen.url }}" alt="Imagen actual de la CCPP"
+                                                    class="h-full w-full object-cover rounded-lg">
+                                                <svg id="image-placeholder" class="hidden w-12 h-12 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                                            {% else %}
+                                                <img id="image-preview" src="#" alt="Vista previa de la CCPP"
+                                                    class="hidden h-full w-full object-cover rounded-lg">
+                                                <svg id="image-placeholder" class="w-12 h-12 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <label class="cursor-pointer mt-4 block">
+                                            <span class="px-3 py-2 border border-gray-600 rounded-lg shadow-sm text-sm leading-4 font-medium text-indigo-300 bg-gray-800 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out">
+                                                Subir Imagen
+                                            </span>
+                                            <input id="id_imagen_ccpp" name="imagen" type="file" accept="image/*" class="sr-only">
+                                        </label>
+                                    </div>
+
+                                    {% if errores.imagen %}
+                                        <p class="mt-1 text-sm text-red-500 font-medium">{{ errores.imagen_ccpp|safe }}</p>
+                                    {% endif %}
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="mt-10 pt-6 border-t border-gray-700">
+                            <button type="submit"
+                                class="w-full inline-flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-lg text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out">
+                                Guardar Cambios
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="mt-4 flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                        <a href="{% url 'gestionUnidades_ccpp' ccpp.id %}"
+                            class="flex-1 text-center inline-flex justify-center py-3 px-4 border border-indigo-600 rounded-lg shadow-lg text-base font-medium text-indigo-300 bg-gray-800 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out">
+                            Asignar unidades
+                        </a>
+                    </div>
+                    
+                    <div class="mt-12 text-center">
+                        <form method="post" action="{% url 'clonar_ccpp' ccpp.id %}" 
+                            id="clone-ccpp-form">
+                            {% csrf_token %}
+                            <button type="button" onclick="openCloneModal('{{ ccpp_residencial_val|default:'' }}')" 
+                                class="text-sm font-medium text-indigo-600 hover:text-indigo-700 hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out">
+                                Clonar CCPP
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="mt-5 text-center">
+                        <form method="POST" action="{% url 'eliminar_ccpp' ccpp.id %}" id="delete-ccpp-form">
+                            {% csrf_token %}
+                            <button type="button" onclick="openDeleteModal('{{ ccpp_residencial_val|default:'' }}')"
+                                class="text-sm font-medium text-red-500 hover:text-red-400 hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out">
+                                Eliminar CCPP Permanentemente
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <div id="delete-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+            <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+
+                <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeDeleteModal()"></div>
+
+                <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+                <div class="inline-block align-bottom bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                    <div class="bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                        <div class="sm:flex sm:items-start">
+                            <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                                <svg class="h-6 w-6 text-red-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.394 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
+                            </div>
+                            <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                                <h3 class="text-lg leading-6 font-medium text-white" id="modal-title">
+                                    Confirmar Eliminación de CCPP
+                                </h3>
+                                <div class="mt-2">
+                                    <p class="text-sm text-gray-400">
+                                        ¿Está seguro que desea eliminar el CCPP: <span id="ccpp-name" class="font-bold text-red-300"></span>?
+                                        <br>
+                                        Esta acción es permanente y no se puede deshacer.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-800 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+
+                        <button type="button" id="confirm-delete-button" onclick="document.getElementById('delete-ccpp-form').submit();"
+                            class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm">
+                            Eliminar
+                        </button>
+
+                        <button type="button" id="cancel-delete-button" onclick="closeDeleteModal()"
+                            class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-600 shadow-sm px-4 py-2 bg-gray-700 text-base font-medium text-gray-300 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                            autofocus>
+                            Cancelar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="clone-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="clone-modal-title" role="dialog" aria-modal="true">
+            <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+
+                <div class="fixed inset-0 bg-gray-900 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeCloneModal()"></div>
+
+                <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+                <div class="inline-block align-bottom bg-gray-800 rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                    <div class="bg-gray-800 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                        <div class="sm:flex sm:items-start">
+                            <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-indigo-100 sm:mx-0 sm:h-10 sm:w-10">
+                                <svg class="h-6 w-6 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c0-3.379 2.457-6.228 5.485-6.228S19.2 5.621 19.2 9c0 2.926-2.071 5.37-5.071 5.777C11.536 15.006 10 16.5 10 18v1m-1-1v1m0-5.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+                                </svg>
+                            </div>
+                            <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                                <h3 class="text-lg leading-6 font-medium text-white" id="clone-modal-title">
+                                    Confirmar Clonación de CCPP
+                                </h3>
+                                <div class="mt-2">
+                                    <p class="text-sm text-gray-400">
+                                        ¿Está seguro que desea clonar el CCPP: <span id="ccpp-clone-name" class="font-bold text-indigo-300"></span>?
+                                        <br>
+                                        Se creará una copia idéntica de esta CCPP.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-800 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                        
+                        <button type="button" id="confirm-clone-button" onclick="document.getElementById('clone-ccpp-form').submit();"
+                            class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm">
+                            Clonar CCPP
+                        </button>
+
+                        <button type="button" id="cancel-clone-button" onclick="closeCloneModal()"
+                            class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-600 shadow-sm px-4 py-2 bg-gray-700 text-base font-medium text-gray-300 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                            autofocus> 
+                            Cancelar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+
+{% endblock %}
+
+
+{% block extra_js %}
+    <script src="{% static 'js/dataMaestra/ccpp.js' %}"></script>
+    <script>
+        document.getElementById('id_imagen_ccpp').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            // Asegúrate de que estos IDs existan en tu HTML
+            const previewImage = document.getElementById('image-preview');
+            const placeholder = document.getElementById('image-placeholder');
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    previewImage.classList.remove('hidden'); // Mostrar la imagen
+                    placeholder.classList.add('hidden'); // Ocultar el placeholder
+                }
+                reader.readAsDataURL(file);
+            } else {
+                // Si se quita la imagen (ej: el usuario cancela la selección)
+                previewImage.src = '#';
+                previewImage.classList.add('hidden'); // Ocultar la imagen
+                placeholder.classList.remove('hidden'); // Mostrar el placeholder
+            }
+        });
+    </script>
+{% endblock %}

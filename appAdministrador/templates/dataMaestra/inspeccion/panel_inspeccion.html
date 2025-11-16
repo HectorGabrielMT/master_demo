@@ -1,0 +1,179 @@
+{% extends 'base/base.html' %} 
+
+{% block titulo %}MASTER - Inspecciones{% endblock %} 
+
+{% block extra_head %}
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        'gray-800': '#1f2937', 
+                        'green-700': '#047857',
+                        'green-400': '#4ade80',
+                        'gray-700': '#374151',
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        /* Estilos base de la tabla heredados del listado de unidades */
+    </style>
+
+{% endblock %} 
+
+
+{% block contenido %}
+
+    <body class="bg-gray-900 text-gray-100 min-h-screen antialiased font-sans">
+
+        <main class="py-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                {# Título y Botón de Nueva Inspección #}
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-extrabold text-white">
+                        INSPECCIONES
+                    </h1>
+                    
+                    {# Asegúrate de definir esta URL en tu urls.py #}
+                    <a href="{% url 'nueva_inspeccion' %}" 
+                        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out">
+                        Nueva Inspección
+                    </a> 
+                </div>
+
+                
+                {# Inicia el listado de Inspecciones #}
+                {% if inspecciones %}
+                    
+                    <h2 class="text-lg font-semibold text-gray-200 mb-3">Listado de Inspecciones</h2>
+                    
+                    <div class="bg-gray-800 rounded-xl overflow-hidden border border-gray-700">
+                        
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full text-sm text-left" id="data-table">
+                                
+                                <thead class="text-xs text-gray-400 uppercase border-b border-gray-700">
+                                    <tr>
+                                        <th scope="col" class="py-4 px-6 font-semibold w-1/6 min-w-[120px]">Código</th>
+                                        <th scope="col" class="py-4 px-6 font-semibold w-2/6 min-w-[200px]">Nombre</th>
+                                        <th scope="col" class="py-4 px-6 font-semibold w-2/6 min-w-[300px]">Descripción</th>
+                                        <th scope="col" class="py-4 px-6 font-semibold w-1/6 min-w-[100px] text-center">Notificación (A)</th>
+                                    </tr>
+                                </thead>
+                                
+                                <tbody class="divide-y divide-gray-700">
+                                    
+                                    {# Itera sobre la lista de inspecciones que pasas desde la vista de Django #}
+                                    {% for inspeccion in inspecciones %}
+                                    
+                                    <tr class="bg-gray-800 hover:bg-gray-700 transition duration-150 ease-in-out cursor-pointer" 
+                                        {# Asegúrate de que 'editar_inspeccion' exista en urls.py y acepte la PK/ID #}
+                                        onclick="window.location.href='{% url 'editar_inspeccion' inspeccion.id %}';">
+                                        
+                                        <td class="py-4 px-6 text-gray-300">
+                                            {# INICIO: Implementación del cuadro de color con bordes redondeados y texto en negrita #}
+                                            <div class="inline-flex items-center justify-center px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider text-gray-900"
+                                                style="background-color: {{ inspeccion.color_inspeccion|default:'#4ade80' }}; min-width: 60px;">
+                                                {{ inspeccion.codigo_inspeccion }}
+                                            </div>
+                                            {# FIN: Implementación del cuadro de color #}
+                                        </td>
+
+                                        <td class="py-4 px-6 text-gray-300 font-medium">
+                                            {{ inspeccion.nombre_inspeccion }}
+                                        </td>
+                                        
+                                        <td class="py-4 px-6 text-gray-400">
+                                            {# Truncar la descripción si es muy larga #}
+                                            {{ inspeccion.descripcion_inspeccion|truncatechars:100 }}
+                                        </td>
+                                        
+                                        <td class="py-4 px-6 text-center">
+                                            {{ inspeccion.notificacionA_inspeccion|truncatechars:100 }}
+                                        </td>
+                                    </tr>
+                                    
+                                    {% endfor %}
+                                    
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                {% else %}
+
+                    {# Mensaje si no hay inspecciones #}
+                    <div class="text-center py-20 bg-gray-800 rounded-xl border border-gray-700">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c1.657 0 3 .895 3 2s-1.343 2-3 2-3-.895-3-2 1.343-2 3-2zM21 12c0 4.418-4.03 8-9 8s-9-3.582-9-8 4.03-8 9-8 9 3.582 9 8z" />
+                        </svg>
+                        <h3 class="mt-2 text-xl font-bold text-white">No hay registros de Inspecciones</h3>
+                        <p class="mt-4 text-base text-gray-400">Comienza creando una nueva inspección para que aparezcan aquí.</p>
+                        <div class="mt-6">
+                            <a href="{% url 'nueva_inspeccion' %}" 
+                                class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out">
+                                <svg class="-ml-1 mr-3 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                                </svg>
+                                Crear Nueva Inspección
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+                
+            </div>
+        </main>
+
+        {# La lógica de JavaScript para la notificación de éxito debe incluirse #}
+        <script>
+        /**
+         * Gestión de la Notificación de Éxito
+         * (Copiado de tu script original)
+         */
+        function showNotification() {
+            const notification = document.getElementById('success-notification');
+            if (notification) {
+                setTimeout(() => { 
+                    notification.classList.remove('opacity-0', 'translate-y-4');
+                    notification.classList.add('opacity-100', 'translate-y-0');
+                    setTimeout(hideNotification, 5000); 
+                }, 50); 
+            }
+        }
+
+        function hideNotification() {
+            const notification = document.getElementById('success-notification');
+            if (notification) {
+                notification.classList.remove('opacity-100', 'translate-y-0');
+                notification.classList.add('opacity-0', 'translate-y-4');
+                
+                setTimeout(() => {
+                    if (notification && notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const notification = document.getElementById('success-notification');
+            if (notification) {
+                showNotification();
+            }
+        });
+        </script>
+
+    </body>
+
+{% endblock %}

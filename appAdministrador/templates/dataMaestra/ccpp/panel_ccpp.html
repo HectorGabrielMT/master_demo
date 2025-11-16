@@ -1,0 +1,166 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block titulo %}MASTER - CCPP{% endblock %}
+
+{% block contenido %}
+
+    <body class="bg-gray-900 text-gray-100 min-h-screen antialiased font-sans">
+
+        <main class="py-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-extrabold text-white">
+                        CCPP
+                    </h1>
+                    
+                    <a href="{% url 'nueva_ccpp' %}" 
+                        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out">
+                        Nueva CCPP
+                    </a> 
+                </div>
+                
+                {% if ccpps %}
+                    
+                    <h2 class="text-lg font-semibold text-gray-200 mb-1">Filtros</h2>
+                    
+                    <div class="bg-gray-800 p-4 rounded-lg shadow-xl mb-8 border border-gray-700">
+                        <div class="flex flex-col md:flex-row gap-4 mb-6 pb-4 border-b border-gray-700">
+                            <div class="flex-1 relative min-w-[180px]">
+                                <label for="sort-column" class="block text-xs font-medium text-gray-400">Ordenar por Columna</label>
+                                <select id="sort-column" class="control-input mt-1 block w-full py-2 px-3 border border-gray-600 bg-gray-700 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-white transition duration-150">
+                                    <option value="" selected>Sin orden</option>
+                                    <option value="id_ccpp">ID CCPP</option>
+                                    <option value="residencial">CCPP Residencial</option>
+                                    <option value="fecha_entrega">Fecha de Entrega</option>
+                                    <option value="cantidad_anos">Cantidad de Años</option>
+                                </select>
+                            </div>
+
+                            <div class="relative min-w-[150px]">
+                                <label for="sort-direction" class="block text-xs font-medium text-gray-400">Dirección</label>
+                                <select id="sort-direction" class="control-input mt-1 block w-full py-2 px-3 border border-gray-600 bg-gray-700 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-white transition duration-150">
+                                    <option value="asc">Ascendente (A-Z, 1-9)</option>
+                                    <option value="desc">Descendente (Z-A, 9-1)</option>
+                                </select>
+                            </div>
+
+                            <div class="pt-5 flex items-end">
+                                <button id="reset-controls" type="button" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out">
+                                    Limpiar filtros
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            
+                            <div class="relative">
+                                <label for="filter-id_ccpp" class="block text-xs font-medium text-gray-400">ID CCPP</label>
+                                <select id="filter-id_ccpp" data-column="id_ccpp" class="control-input filter-select mt-1 block w-full py-2 px-3 border border-gray-600 bg-gray-700 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-white transition duration-150">
+                                    <option value="" selected>Todos</option>
+                                    {% for val in valores_id_ccpp %}
+                                        <option value="{{ val }}">{{ val }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="relative">
+                                <label for="filter-residencial" class="block text-xs font-medium text-gray-400">CCPP Residencial (Búsqueda)</label>
+                                <input type="text" id="filter-residencial" data-column="residencial" placeholder="Buscar texto..." class="control-input mt-1 block w-full py-2 px-3 border border-gray-600 bg-gray-700 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-white transition duration-150">
+                            </div>
+
+                            <div class="relative">
+                                <label for="filter-fecha_entrega" class="block text-xs font-medium text-gray-400">Fecha de Entrega (Año)</label>
+                                <select id="filter-fecha_entrega" data-column="fecha_entrega" class="control-input filter-select mt-1 block w-full py-2 px-3 border border-gray-600 bg-gray-700 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-white transition duration-150">
+                                    <option value="" selected>Todos los años</option>
+                                    {% for val in valores_fecha_entrega %}
+                                        <option value="{{ val }}">{{ val }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="relative">
+                                <label for="filter-cantidad_anos" class="block text-xs font-medium text-gray-400">Cantidad de Años</label>
+                                <select id="filter-cantidad_anos" data-column="cantidad_anos" class="control-input filter-select mt-1 block w-full py-2 px-3 border border-gray-600 bg-gray-700 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-white transition duration-150">
+                                    <option value="" selected>Todos</option>
+                                    {% for val in valores_cantidad_anios %}
+                                        <option value="{{ val }}">{{ val }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-800 rounded-xl overflow-hidden border border-gray-700">
+                        
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full text-sm text-left" id="data-table">
+                                
+                                <thead class="text-xs text-gray-400 uppercase border-b border-gray-700">
+                                    <tr>
+                                        <th scope="col" class="py-4 px-6 font-semibold w-1/12 min-w-[150px]">ID CCPP</th>
+                                        <th scope="col" class="py-4 px-6 font-semibold w-5/12 min-w-[200px]">CCPP Residencial</th>
+                                        <th scope="col" class="py-4 px-6 font-semibold w-3/12 min-w-[150px]">Fecha de Entrega</th>
+                                        <th scope="col" class="py-4 px-6 font-semibold w-3/12 min-w-[150px]">Cantidad de Años</th>
+                                    </tr>
+                                </thead>
+                                
+                                <tbody class="divide-y divide-gray-700" id="data-table-body">
+                                    
+                                    {% for ccpp in ccpps %}
+                                    <tr class="bg-gray-800 hover:bg-gray-700 transition duration-150 ease-in-out cursor-pointer" 
+                                        onclick="window.location.href='{% url 'editar_ccpp' ccpp.id %}'"
+                                        data-id_ccpp="{{ ccpp.id_ccpp }}" 
+                                        data-residencial="{{ ccpp.nombre }}" 
+                                        data-fecha_entrega="{% if ccpp.fecha_entrega %}{{ ccpp.fecha_entrega|date:'Y' }}{% endif %}" 
+                                        data-cantidad_anos="{{ ccpp.cantidad_anios }}">
+                                        
+                                        {# Columna ID CCPP #}
+                                        <td class="py-4 px-6 font-medium text-white">{{ ccpp.id_ccpp }}</td>
+                                        
+                                        {# Columna CCPP Residencial #}
+                                        <td class="py-4 px-6 text-gray-300">
+                                            <div class="tooltip-container">
+                                                <div class="truncate-text max-w-[200px]">{{ ccpp.nombre|truncatechars:60 }}</div>
+                                                <span class="tooltip-text">{{ ccpp.nombre }}</span>
+                                            </div>
+                                        </td>
+                                        
+                                        {# Columna Fecha de Entrega #}
+                                        <td class="py-4 px-6 text-gray-300">
+                                            {% if ccpp.fecha_entrega %}{{ ccpp.fecha_entrega|date:'d/m/Y' }}{% endif %}
+                                        </td>
+                                        
+                                        {# Columna Cantidad de Años #}
+                                        <td class="py-4 px-6 text-gray-300 font-medium">
+                                            {{ ccpp.cantidad_anios }}
+                                        </td>
+                                        
+                                    </tr>
+                                    
+                                    {% endfor %}
+                                    
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                {% else %}
+                    <div class="text-center py-20 bg-gray-800 rounded-xl border border-gray-700">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m-9 1v-2a4 4 0 014-4h.5M21 17v-2a4 4 4 00-4-4h-.5m-11 6h11a2 2 0 002-2v-2a2 2 0 00-2-2H5a2 2 0 00-2 2v2a2 2 0 002 2z" />
+                        </svg>
+                        <h3 class="mt-2 text-xl font-bold text-white">No hay ninguna CCPP registrada</h3>
+                        <p class="mt-4 text-base text-gray-400">Comienza creando una nueva CCPP para que aparezcan aquí.</p>
+                    </div>
+                {% endif %}
+                
+            </div>
+        </main>
+    </body>
+
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/dataMaestra/ccpp.js' %}"></script>
+{% endblock %}

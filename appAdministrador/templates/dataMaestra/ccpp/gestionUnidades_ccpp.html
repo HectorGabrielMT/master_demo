@@ -1,0 +1,551 @@
+{% extends 'base/base.html' %} 
+
+{% block titulo %}MASTER - Asignar unidades{% endblock %} 
+
+{% block extra_head %}
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                    },
+                    colors: {
+                        'gray-800': '#1f2937',
+                        'green-700': '#047857',
+                        'green-400': '#4ade80',
+                        'gray-700': '#374151',
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        /* Estilo para truncar texto con puntos suspensivos */
+        .truncate-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Estilo para el Tooltip */
+        .tooltip-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip-text {
+            visibility: hidden;
+            width: 300px;
+            background-color: #374151;
+            color: #fff;
+            text-align: left;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 60;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            border: 1px solid #4b5563;
+        }
+
+        .tooltip-container:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        /* Estilos para checkboxes */
+        input[type="checkbox"] {
+            border-color: #4b5563;
+            background-color: #1f2937;
+        }
+        input[type="checkbox"]:checked {
+            background-color: #4f46e5;
+            border-color: #4f46e5;
+        }
+        
+        input[type="checkbox"]:indeterminate {
+            background-color: #4f46e5; 
+            border-color: #4f46e5;
+        }
+    </style>
+{% endblock %} 
+
+
+{% block contenido %}
+
+
+    <body class="bg-gray-900 text-gray-100 min-h-screen antialiased font-sans">
+
+        <main class="py-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+                <h1 class="text-3xl font-extrabold text-white mb-5">
+                    UNIDADES ASIGNADAS A: <span class="text-indigo-400">{{ ccpp.id_ccpp|default:"" }} - {{ ccpp.nombre|default:"" }}</span>
+                </h1>
+
+                <div class="flex justify-between items-center mb-6">
+
+
+                    <button type="submit" form="unidades-form" 
+                        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out">
+                        Guardar Unidades
+                    </button>
+                    <a href="{% url 'editar_ccpp' ccpp.id %}" 
+                        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-indigo-300 bg-gray-800 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out">
+                        <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H16a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+                        </svg>
+                        Volver
+                    </a>
+                </div>
+
+                {% if unidades %}
+                
+                    <form id="unidades-form" method="POST" action="{% url 'gestionUnidades_ccpp' ccpp.id %}">
+                    {% csrf_token %}
+
+                    <h2 class="text-lg font-semibold text-gray-200 mb-3">Filtros</h2>
+
+                    <div class="bg-gray-800 p-4 rounded-lg shadow-xl mb-8 border border-gray-700">
+                        <div class="flex flex-col md:flex-row gap-4 mb-6 pb-4 border-b border-gray-700">
+                            <div class="flex-1 relative min-w-[180px]">
+                                <label for="sort-column" class="block text-xs font-medium text-gray-400">Ordenar por Columna</label>
+                                <select id="sort-column" class="control-input mt-1 block w-full py-2 px-3 border border-gray-600 bg-gray-700 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-white transition duration-150">
+                                    <option value="" selected>Sin orden</option>
+                                    <option value="unidad">Unidad</option>
+                                    <option value="capitulo">Capítulo</option>
+                                    <option value="descripcion">Descripción</option>
+                                    <option value="observacion">Observación</option>
+                                    <option value="doc">Doc</option>
+                                </select>
+                            </div>
+
+                            <div class="relative min-w-[150px]">
+                                <label for="sort-direction" class="block text-xs font-medium text-gray-400">Dirección</label>
+                                <select id="sort-direction" class="control-input mt-1 block w-full py-2 px-3 border border-gray-600 bg-gray-700 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-white transition duration-150">
+                                    <option value="asc">Ascendente (A-Z, 1-9)</option>
+                                    <option value="desc">Descendente (Z-A, 9-1)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="flex items-end pt-5">
+                                <div class="relative flex items-center h-full">
+                                    <input id="filter-assigned" type="checkbox" data-column="assigned" 
+                                            class="control-input h-4 w-4 text-indigo-600 border-gray-600 rounded focus:ring-indigo-500 bg-gray-700 cursor-pointer">
+                                    <label for="filter-assigned" class="ml-2 block text-sm font-medium text-gray-300 cursor-pointer">
+                                        Mostrar Asignadas
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="pt-5 flex items-end">
+                                <button id="reset-controls" type="button" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out">
+                                    Limpiar filtros
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                            <div class="relative">
+                                <label for="filter-unidad" class="block text-xs font-medium text-gray-400">Filtro Unidad</label>
+                                <select id="filter-unidad" data-column="unidad" class="control-input filter-select mt-1 block w-full py-2 px-3 border border-gray-600 bg-gray-700 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-white transition duration-150">
+                                    <option value="" selected>Todas</option>
+                                    {% for val in valores_unidad %}
+                                        <option value="{{ val }}">{{ val }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="relative">
+                                <label for="filter-capitulo" class="block text-xs font-medium text-gray-400">Filtro Capítulo (Búsqueda)</label>
+                                <input type="text" id="filter-capitulo" data-column="capitulo" placeholder="Buscar texto..." class="control-input mt-1 block w-full py-2 px-3 border border-gray-600 bg-gray-700 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-white transition duration-150">
+                            </div>
+
+                            <div class="relative">
+                                <label for="filter-descripcion" class="block text-xs font-medium text-gray-400">Filtro Descripción (Búsqueda)</label>
+                                <input type="text" id="filter-descripcion" data-column="descripcion" placeholder="Buscar texto..." class="control-input mt-1 block w-full py-2 px-3 border border-gray-600 bg-gray-700 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-white transition duration-150">
+                            </div>
+
+                            <div class="relative">
+                                <label for="filter-observacion" class="block text-xs font-medium text-gray-400">Filtro Observación (Búsqueda)</label>
+                                <input type="text" id="filter-observacion" data-column="observacion" placeholder="Buscar texto..." class="control-input mt-1 block w-full py-2 px-3 border border-gray-600 bg-gray-700 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-white transition duration-150">
+                            </div>
+
+                            <div class="relative">
+                                <label for="filter-doc" class="block text-xs font-medium text-gray-400">Filtro Doc (Número)</label>
+                                <select id="filter-doc" data-column="doc" class="control-input filter-select mt-1 block w-full py-2 px-3 border border-gray-600 bg-gray-700 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-white transition duration-150">
+                                    <option value="" selected>Todos</option>
+                                    {% for val in valores_doc %}
+                                        <option value="{{ val }}">{{ val }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-800 rounded-xl overflow-hidden border border-gray-700">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full text-sm text-left" id="data-table">
+                                <thead class="text-xs text-gray-400 uppercase border-b border-gray-700">
+                                    <tr>
+                                        <th scope="col" class="py-4 px-3 font-semibold w-[5%] min-w-[50px] text-center">
+                                            <input type="checkbox" id="select-all" 
+                                                    class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500" 
+                                                    title="Seleccionar Todos">
+                                        </th>
+                                        <th scope="col" class="py-4 px-6 font-semibold w-1/12 min-w-[200px]">Unidad</th>
+                                        <th scope="col" class="py-4 px-6 font-semibold w-2/12 min-w-[150px]">Capítulo</th>
+                                        <th scope="col" class="py-4 px-6 font-semibold w-4/12 min-w-[70px]">Descripción</th>
+                                        <th scope="col" class="py-4 px-6 font-semibold w-3/12 min-w-[70px]">Observación</th>
+                                        <th scope="col" class="py-4 px-6 font-semibold w-2/12 min-w-[100]">Doc</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody class="divide-y divide-gray-700" id="data-table-body">
+                                    {% for unidad in unidades %}
+                                    <tr class="bg-gray-800 hover:bg-gray-700 transition duration-150 ease-in-out cursor-pointer"
+                                        onclick="document.getElementById('checkbox-{{ unidad.id }}').click()" 
+                                        data-unidad="{{ unidad.unidad }}"
+                                        data-capitulo="{{ unidad.capitulo }}"
+                                        data-descripcion="{{ unidad.descripcion }}"
+                                        data-observacion="{{ unidad.observacion }}"
+                                        data-doc="{{ unidad.doc }}"
+                                        data-assigned="{% if unidad.id in assigned_unit_ids %}true{% else %}false{% endif %}">
+                                        <td class="py-4 px-3 text-center">
+                                            <input type="checkbox" id="checkbox-{{ unidad.id }}" data-id="{{ unidad.id }}"
+                                                    name="selected_units" 
+                                                    value="{{ unidad.id }}" 
+                                                    {% if unidad.id in assigned_unit_ids %}checked{% endif %}
+                                                    onclick="event.stopPropagation();"
+                                                    class="unidad-checkbox h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                                        </td>
+
+                                        <td class="py-4 px-6 text-gray-300">
+                                            <div class="tooltip-container">
+                                                <div class="truncate-text max-w-[150px]">{{ unidad.unidad|truncatechars:60 }}</div>
+                                            </div>
+                                        </td>
+
+                                        <td class="py-4 px-6 text-gray-300">
+                                            <div class="tooltip-container">
+                                                <div class="truncate-text max-w-[150px]">{{ unidad.capitulo|truncatechars:60 }}</div>
+                                            </div>
+                                        </td>
+
+                                        <td class="py-4 px-6 text-gray-300">
+                                            <div class="tooltip-container">
+                                                <div class="truncate-text max-w-[250px]">{{ unidad.descripcion|truncatechars:60 }}</div>
+                                            </div>
+                                        </td>
+
+                                        <td class="py-4 px-6 text-gray-300">
+                                            <div class="tooltip-container">
+                                                <div class="truncate-text max-w-[200px]">
+                                                    {{ unidad.observacion|truncatechars:60 }}
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                        <td class="py-4 px-6 text-gray-300 font-medium">
+                                            {{ unidad.doc }}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </form>
+                {% else %}
+                    <div class="text-center py-20 bg-gray-800 rounded-xl border border-gray-700">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m-9 1v-2a4 4 0 014-4h.5M21 17v-2a4 4 0 00-4-4h-.5m-11 6h11a2 2 0 002-2v-2a2 2 0 00-2-2H5a2 2 0 00-2 2v2a2 2 0 002 2z" />
+                        </svg>
+                        <h3 class="mt-2 text-xl font-bold text-white">No hay registros de documentación</h3>
+                        <p class="mt-4 text-base text-gray-400">Comienza creando una nueva unidad para que aparezcan aquí.</p>
+                        <div class="mt-6">
+                            <a href="{% url 'nueva_unidad' %}"
+                                class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out">
+                                <svg class="-ml-1 mr-3 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
+                                </svg>
+                                Crear Nueva Unidad
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+
+            </div>
+        </main>
+<script>
+            /**
+             * Gestión de la Notificación de Éxito
+             */
+            function showNotification() {
+                const notification = document.getElementById('success-notification');
+                if (notification) {
+                    setTimeout(() => { 
+                        notification.classList.remove('opacity-0', 'translate-y-4');
+                        notification.classList.add('opacity-100', 'translate-y-0');
+                        setTimeout(hideNotification, 5000); 
+                    }, 50); 
+                }
+            }
+
+            function hideNotification() {
+                const notification = document.getElementById('success-notification');
+                if (notification) {
+                    notification.classList.remove('opacity-100', 'translate-y-0');
+                    notification.classList.add('opacity-0', 'translate-y-4');
+                    setTimeout(() => {
+                        if (notification && notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 300);
+                }
+            }
+
+            /**
+             * Lógica de Filtrado y Ordenamiento de la Tabla
+             */
+            function initializeDataTableLogic() {
+                const tableBody = document.getElementById('data-table-body');
+
+                if (!tableBody) {
+                    return;
+                }
+
+                try {
+                    const rows = Array.from(tableBody.querySelectorAll('tr'));
+                    const sortColumn = document.getElementById('sort-column');
+                    const sortDirection = document.getElementById('sort-direction');
+                    const filterControls = document.querySelectorAll('.control-input');
+                    const resetButton = document.getElementById('reset-controls');
+                    const selectAllCheckbox = document.getElementById('select-all');
+                    const filterAssignedCheckbox = document.getElementById('filter-assigned'); // Nuevo checkbox
+
+                    const createNoResultsRow = () => {
+                        let noResultsRow = document.getElementById('no-results-row');
+                        if (!noResultsRow) {
+                            noResultsRow = document.createElement('tr');
+                            noResultsRow.id = 'no-results-row';
+                            noResultsRow.innerHTML = '<td colspan="6" class="py-10 text-center text-gray-400">No hay resultados que coincidan con los filtros.</td>'; 
+                            noResultsRow.style.display = 'none';
+                        }
+                        return noResultsRow;
+                    };
+
+                    const noResultsRow = createNoResultsRow();
+
+                    function sortRows(column, direction) {
+                        if (!column) return;
+                        const isNumeric = column === 'doc';
+
+                        rows.sort((rowA, rowB) => {
+                            let valueA = rowA.getAttribute(`data-${column}`) || '';
+                            let valueB = rowB.getAttribute(`data-${column}`) || '';
+
+                            if (isNumeric) {
+                                valueA = parseFloat(valueA);
+                                valueB = parseFloat(valueB);
+                                valueA = isNaN(valueA) ? (direction === 'asc' ? Infinity : -Infinity) : valueA;
+                                valueB = isNaN(valueB) ? (direction === 'asc' ? Infinity : -Infinity) : valueB;
+                            } else {
+                                valueA = valueA.toLowerCase();
+                                valueB = valueB.toLowerCase();
+                            }
+
+                            if (valueA < valueB) {
+                                return direction === 'asc' ? -1 : 1;
+                            }
+                            if (valueA > valueB) {
+                                return direction === 'asc' ? 1 : -1;
+                            }
+                            return 0;
+                        });
+                    }
+
+                    function applyFiltersAndSort() {
+                        const currentSortColumn = sortColumn.value;
+                        const currentSortDirection = sortDirection.value;
+                        const showAssignedOnly = filterAssignedCheckbox ? filterAssignedCheckbox.checked : false; // Nuevo: estado del filtro de asignadas
+                        const filters = {};
+
+                        filterControls.forEach(control => {
+                            const column = control.getAttribute('data-column');
+                            let value = control.value;
+                            if (column && value && column !== 'assigned') { // Excluir el control 'assigned' de esta lista
+                                filters[column] = value.toLowerCase().trim();
+                            }
+                        });
+
+                        let visibleRowCount = 0;
+                        const fragment = document.createDocumentFragment();
+
+                        // Aplicar filtros
+                        rows.forEach(row => {
+                            let isMatch = true;
+                            const isAssigned = row.getAttribute('data-assigned') === 'true'; // Obtener estado de asignación
+
+                            // Nuevo: Aplicar filtro de asignadas
+                            if (showAssignedOnly && !isAssigned) {
+                                isMatch = false;
+                            }
+
+                            if (isMatch) { // Solo continuar con filtros de texto/select si no fue ocultado por el filtro de asignadas
+                                for (const column in filters) {
+                                    const filterValue = filters[column];
+                                    let rowValue = row.getAttribute(`data-${column}`) || '';
+                                    rowValue = rowValue.toLowerCase();
+
+                                    if (filterValue === '') continue;
+
+                                    if (column === 'unidad' || column === 'doc') {
+                                        if (rowValue !== filterValue) {
+                                            isMatch = false;
+                                            break;
+                                        }
+                                    } else {
+                                        if (!rowValue.includes(filterValue)) {
+                                            isMatch = false;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+
+                            if (isMatch) {
+                                row.style.display = ''; 
+                                visibleRowCount++;
+                            } else {
+                                row.style.display = 'none';
+                            }
+                        });
+
+                        // Aplicar ordenamiento
+                        if (currentSortColumn) {
+                            sortRows(currentSortColumn, currentSortDirection);
+                        }
+
+                        // Re-renderizar tabla
+                        tableBody.innerHTML = '';
+
+                        rows.forEach(row => {
+                            if (row.style.display !== 'none') {
+                                fragment.appendChild(row);
+                            }
+                        });
+
+                        tableBody.appendChild(fragment);
+
+                        // Mostrar mensaje de no resultados
+                        if (visibleRowCount === 0) {
+                            noResultsRow.style.display = '';
+                            tableBody.appendChild(noResultsRow);
+                        } else {
+                            noResultsRow.style.display = 'none';
+                        }
+                        
+                        // Actualizar estado de "Seleccionar Todo"
+                        updateSelectAllCheckbox();
+                    }
+
+                    // Lógica para Seleccionar Todo
+                    if (selectAllCheckbox) {
+                        selectAllCheckbox.addEventListener('change', function() {
+                            const isChecked = this.checked;
+                            rows.forEach(row => {
+                                if (row.style.display !== 'none') {
+                                    const checkbox = row.querySelector('.unidad-checkbox');
+                                    if (checkbox) {
+                                        checkbox.checked = isChecked;
+                                    }
+                                }
+                            });
+                            updateSelectAllCheckbox(); // Asegurar la actualización del estado visual
+                        });
+                    }
+                    
+                    function updateSelectAllCheckbox() {
+                        if (!selectAllCheckbox) return;
+                        // Solo considerar checkboxes de filas actualmente visibles
+                        const visibleCheckboxes = Array.from(tableBody.querySelectorAll('tr:not([style*="display: none"]) .unidad-checkbox'));
+                        const checkedCount = visibleCheckboxes.filter(cb => cb.checked).length;
+                        
+                        if (visibleCheckboxes.length === 0) {
+                            selectAllCheckbox.checked = false;
+                            selectAllCheckbox.indeterminate = false;
+                        } else if (checkedCount === visibleCheckboxes.length && visibleCheckboxes.length > 0) {
+                            selectAllCheckbox.checked = true;
+                            selectAllCheckbox.indeterminate = false;
+                        } else if (checkedCount > 0) {
+                            selectAllCheckbox.checked = false;
+                            selectAllCheckbox.indeterminate = true;
+                        } else {
+                            selectAllCheckbox.checked = false;
+                            selectAllCheckbox.indeterminate = false;
+                        }
+                    }
+                    
+                    // Asegurar que el cambio individual de checkbox actualice el "Seleccionar Todo"
+                    tableBody.addEventListener('change', function(e) {
+                        if (e.target.classList.contains('unidad-checkbox')) {
+                            updateSelectAllCheckbox();
+                        }
+                    });
+
+                    function resetControls() {
+                        filterControls.forEach(control => {
+                            if (control.tagName === 'SELECT') {
+                                control.value = ''; 
+                            } else if (control.tagName === 'INPUT' && control.type === 'text') {
+                                control.value = '';
+                            } else if (control.type === 'checkbox') { // Nuevo: resetear checkbox
+                                control.checked = false;
+                            }
+                        });
+                        sortColumn.value = '';
+                        sortDirection.value = 'asc';
+                        applyFiltersAndSort();
+                    }
+
+                    // Event Listeners
+                    filterControls.forEach(control => {
+                        control.addEventListener('input', applyFiltersAndSort);
+                        control.addEventListener('change', applyFiltersAndSort); // Asegurar que 'change' dispare el filtro para selects y checkbox
+                    });
+
+                    sortColumn.addEventListener('change', applyFiltersAndSort);
+                    sortDirection.addEventListener('change', applyFiltersAndSort);
+                    resetButton.addEventListener('click', resetControls);
+
+                    // Inicialización
+                    applyFiltersAndSort(); 
+
+                } catch (error) {
+                    console.error("Error al inicializar la lógica de la tabla:", error);
+                }
+            }
+
+            // Inicializar al cargar la página
+            document.addEventListener('DOMContentLoaded', function() {
+                const notification = document.getElementById('success-notification');
+                if (notification) {
+                    showNotification();
+                }
+                initializeDataTableLogic();
+            });
+        </script>
+
+    </body>
+
+
+{% endblock %}

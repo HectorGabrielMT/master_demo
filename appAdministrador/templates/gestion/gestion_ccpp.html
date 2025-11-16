@@ -1,0 +1,529 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block titulo %}
+    MASTER - Cronograma
+{% endblock %}
+
+{% block contenido %}
+    <div class="flex min-h-screen bg-gray-900">
+        
+        <div id="main-content" class="flex-grow transition-all duration-300 ease-in-out">
+            
+            <main class="py-6 sm:py-12">
+                
+                <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+                    
+                    <form method="POST" action="">
+                    {% csrf_token %}
+                    <input type="hidden" name="filter-anio" id="hidden-filter-anio" value="{{ initial_filter_anio }}">
+                    <input type="hidden" name="filter-unidad" id="hidden-filter-unidad" value="{{ initial_filter_unidad }}">
+                    <input type="hidden" name="filter-inspeccion" id="hidden-filter-inspeccion" value="{{ initial_filter_inspeccion }}">
+
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                            <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white text-center sm:text-left">
+                                {{ ccpp.id_ccpp|default:'' }} - <span class="font-bold text-indigo-300">{{ ccpp.nombre|default:'' }}</span>
+                            </h1>
+                            
+                            <div class="flex space-x-3 w-full sm:w-auto justify-center sm:justify-start">
+                                <button type="submit" 
+                                    class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out w-full sm:w-auto justify-center">
+                                    Guardar Cambios
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <hr class="border-gray-700 my-4 sm:my-6">
+
+                        <div class="mb-6 sm:mb-8 p-3 sm:p-4 bg-gray-800 rounded-xl shadow-2xl flex flex-col gap-4 items-stretch border border-gray-700">
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
+                                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                                    <label for="filter-unidad-select" class="text-sm font-medium text-gray-400 whitespace-nowrap min-w-[60px]">Unidad:</label>
+                                    <select id="filter-unidad-select"
+                                        class="block w-full py-2 px-3 text-sm bg-gray-700 border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-150 cursor-pointer appearance-none shadow-sm">
+                                        <option value="TODAS_UNIDADES" {% if initial_filter_unidad == "TODAS_UNIDADES" %}selected{% endif %}>Todas</option>
+                                        {% for nombre_unidad in cronograma_por_unidad.keys %}
+                                            <option value="{{ nombre_unidad }}" {% if nombre_unidad == initial_filter_unidad %}selected{% endif %}>{{ nombre_unidad|truncatechars:30 }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                                    <label for="filter-anio-select" class="text-sm font-medium text-gray-400 whitespace-nowrap min-w-[40px]">Año:</label>
+                                    <select id="filter-anio-select" 
+                                        class="block w-full py-2 px-3 text-sm bg-gray-700 border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-150 cursor-pointer appearance-none shadow-sm">
+                                        <option value="TODOS_ANIOS" {% if initial_filter_anio == "TODOS_ANIOS" %}selected{% endif %}>Todos</option>
+                                        {% for anio in anos_disponibles %} 
+                                            <option value="{{ anio }}" {% if anio == initial_filter_anio %}selected{% endif %}>
+                                                {{ anio }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                                    <label for="filter-inspeccion-select" class="text-sm font-medium text-gray-400 whitespace-nowrap min-w-[80px]">Inspección:</label>
+                                    <select id="filter-inspeccion-select" 
+                                        class="block w-full py-2 px-3 text-sm bg-gray-700 border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-150 cursor-pointer appearance-none shadow-sm">
+                                        <option value="TODOS_INSPECCION" {% if initial_filter_inspeccion == "TODOS_INSPECCION" %}selected{% endif %}>Todas</option>
+                                        <option value="ANY_INSPECTION" class="font-bold text-green-400" {% if initial_filter_inspeccion == "ANY_INSPECTION" %}selected{% endif %}>Notificadas</option>
+                                        <option value="NO_INSPECTION" class="font-bold text-red-400" {% if initial_filter_inspeccion == "NO_INSPECTION" %}selected{% endif %}>Vacias</option>
+                                        <option disabled>--- Por Código ---</option>
+                                        {% for opcion in opciones_inspeccion %} 
+                                            <option value="{{ opcion.id }}" 
+                                                    data-color="{{ opcion.color_inspeccion }}"
+                                                    data-codigo="{{ opcion.codigo_inspeccion }}"
+                                                    {% if opcion.id|stringformat:"s" == initial_filter_inspeccion %}selected{% endif %}>
+                                                {{ opcion.codigo_inspeccion }} - {{ opcion.nombre_inspeccion }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <button type="button" id="clear-filters-btn"
+                                    class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 focus:ring-offset-gray-900 transition duration-150 ease-in-out w-full sm:w-auto">
+                                    Limpiar Filtros
+                                </button>
+                            </div>
+                            
+                        </div>
+
+                        <div class="hidden sm:block bg-gray-900 rounded-xl overflow-hidden shadow-xl">
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full text-sm text-left border-collapse" id="data-table">
+                                    <thead class="text-xs text-gray-400 uppercase border-b border-gray-700 bg-gray-800">
+                                        <tr>
+                                            <th scope="col" class="py-3 px-3 font-semibold min-w-[150px] max-w-[200px] text-left border-r border-gray-700 **sm:sticky sm:left-0 z-30** bg-gray-800">
+                                                Unidad
+                                            </th>
+                                            <th scope="col" class="py-3 px-3 font-semibold min-w-[80px] max-w-[100px] text-center border-r border-gray-700 **sm:sticky sm:left-[150px] z-30** bg-gray-800">
+                                                Año
+                                            </th>
+                                            {% for titulo in meses_titulos %}
+                                            <th scope="col" class="py-3 px-2 font-semibold min-w-[70px] max-w-[90px] text-center {% if not forloop.last %}border-r border-gray-700{% endif %}">
+                                                {{ titulo }}
+                                            </th>
+                                            {% endfor %}
+                                        </tr>
+                                    </thead>
+                                    
+                                    <tbody id="data-table-body">
+                                        {% for nombre_unidad, anos_cronograma in cronograma_por_unidad.items %}
+                                            {% for item in anos_cronograma %}
+                                                <tr class="data-row bg-gray-900 {% if not forloop.last %}border-b border-gray-700{% endif %}"
+                                                    data-unidad="{{ nombre_unidad }}" 
+                                                    data-anio="{{ item.anio }}"> 
+                                                        
+                                                    <td class="unidad-cell py-4 px-3 text-sm font-semibold text-white border-r border-gray-700 **sm:sticky sm:left-0 z-20** bg-gray-900 min-w-[150px] max-w-[200px] break-words"
+                                                        {% if forloop.first %}
+                                                            rowspan="{{ anos_cronograma|length }}"
+                                                        {% else %}
+                                                            style="display:none;"
+                                                        {% endif %}>
+                                                        {{ nombre_unidad }}
+                                                    </td>
+                                                    
+                                                    <td class="anio-cell py-4 px-3 whitespace-nowrap text-sm font-medium text-gray-400 text-center border-r border-gray-700 **sm:sticky sm:left-[150px] z-20** bg-gray-900">
+                                                        {{ item.anio }}
+                                                    </td>
+                                                        
+                                                    {% for mes in item.meses_con_valores %}
+                                                        {% with cronograma_pk=item.registro_cronograma_pk %}
+                                                        
+                                                        <td class="py-4 px-1 relative min-w-[70px] max-w-[90px] {% if not forloop.last %}border-r border-gray-700{% endif %}">
+                                                            
+                                                            <span id="code-display-{{ mes.nombre }}_{{ cronograma_pk }}"
+                                                                    data-id="{{ mes.nombre }}_{{ cronograma_pk }}"
+                                                                    class="selected-code block w-full text-center rounded-md shadow-sm py-1 px-1 text-sm font-bold text-black border border-gray-600 cursor-pointer transition duration-150 ease-in-out"
+                                                                    style="background-color: {{ mes.color_inicial }};
+                                                                            display: {% if mes.valor_select_pk %}block{% else %}none{% endif %};">
+                                                                {{ mes.codigo_inspeccion_actual|default:'--' }}
+                                                            </span>
+
+                                                            <select name="{{ mes.nombre }}_{{ cronograma_pk }}" 
+                                                                    id="select-{{ mes.nombre }}_{{ cronograma_pk }}"
+                                                                    data-code-target="code-display-{{ mes.nombre }}_{{ cronograma_pk }}"
+                                                                    class="
+                                                                        select-input block w-full text-left border-none bg-gray-900 
+                                                                        appearance-none rounded-md shadow-sm py-1 px-1 focus:outline-none 
+                                                                        focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-50 
+                                                                        text-sm cursor-pointer text-gray-300 transition duration-150 ease-in-out
+                                                                        {% if mes.valor_select_pk %}hidden{% endif %}
+                                                                    ">
+                                                                
+                                                                <option value="" class="bg-gray-900 text-left"></option>
+
+                                                                {% for opcion in opciones_inspeccion %}
+                                                                    <option value="{{ opcion.id }}" 
+                                                                            data-color="{{ opcion.color_inspeccion }}"
+                                                                            data-nombre="{{ opcion.nombre_inspeccion }}"
+                                                                            data-codigo="{{ opcion.codigo_inspeccion }}"
+                                                                            class="bg-gray-900 text-white text-left" 
+                                                                            {% if opcion.id|stringformat:"s" == mes.valor_select_pk %}selected{% endif %}>
+                                                                        {{ opcion.codigo_inspeccion }} - {{ opcion.nombre_inspeccion }}
+                                                                    </option>
+                                                                {% endfor %}
+                                                            </select>
+                                                        </td>
+                                                        {% endwith %}
+                                                    {% endfor %}
+                                                </tr>
+                                            {% endfor %}
+                                            <tr class="filter-separator h-6 bg-gray-900 border-b-4 border-gray-700/50">
+                                                <td colspan="{{ meses_titulos|length|add:2 }}" class="p-0"></td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="sm:hidden space-y-4" id="mobile-cards-container">
+                            {% for nombre_unidad, anos_cronograma in cronograma_por_unidad.items %}
+                                {% for item in anos_cronograma %}
+                                    <div class="mobile-card bg-gray-800 rounded-lg p-4 shadow-lg border border-gray-700"
+                                        data-unidad="{{ nombre_unidad }}" 
+                                        data-anio="{{ item.anio }}">
+                                        
+                                        <div class="border-b border-gray-700 pb-3 mb-3">
+                                            <h3 class="font-bold text-white text-lg break-words">
+                                                {{ nombre_unidad }}
+                                            </h3>
+                                            <p class="text-gray-400 text-sm">Año: {{ item.anio }}</p>
+                                        </div>
+                                        
+                                        <div class="grid grid-cols-3 gap-2">
+                                            {% for mes in item.meses_con_valores %}
+                                                {% with cronograma_pk=item.registro_cronograma_pk %}
+                                                <div class="text-center">
+                                                    <label class="block text-xs text-gray-400 mb-1">
+                                                        {{ mes.nombre }}
+                                                    </label>
+                                                    <div class="relative">
+                                                        <span id="mobile-code-display-{{ mes.nombre }}_{{ cronograma_pk }}"
+                                                                data-id="{{ mes.nombre }}_{{ cronograma_pk }}"
+                                                                class="mobile-selected-code block w-full text-center rounded-md shadow-sm py-2 text-xs font-bold text-black border border-gray-600 cursor-pointer transition duration-150 ease-in-out"
+                                                                style="background-color: {{ mes.color_inicial }};
+                                                                        display: {% if mes.valor_select_pk %}block{% else %}none{% endif %};">
+                                                            {{ mes.codigo_inspeccion_actual|default:'--' }}
+                                                        </span>
+
+                                                        <select name="{{ mes.nombre }}_{{ cronograma_pk }}" 
+                                                            id="mobile-select-{{ mes.nombre }}_{{ cronograma_pk }}"
+                                                            data-code-target="mobile-code-display-{{ mes.nombre }}_{{ cronograma_pk }}"
+                                                            class="mobile-select-input block w-full text-center border-none bg-gray-700 appearance-none rounded-md shadow-sm py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer text-gray-300 transition duration-150 ease-in-out {% if mes.valor_select_pk %}hidden{% endif %}">
+                                                            
+                                                            <option value="" class="bg-gray-700 text-center">-</option>
+                                                            {% for opcion in opciones_inspeccion %}
+                                                                <option value="{{ opcion.id }}" 
+                                                                        data-color="{{ opcion.color_inspeccion }}"
+                                                                        data-codigo="{{ opcion.codigo_inspeccion }}"
+                                                                        class="bg-gray-700 text-white text-center" 
+                                                                        {% if opcion.id|stringformat:"s" == mes.valor_select_pk %}selected{% endif %}>
+                                                                    {{ opcion.codigo_inspeccion }}
+                                                                </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                {% endwith %}
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% endfor %}
+                        </div>
+
+                    </form>
+
+                </div>
+            </main>
+
+        </div>
+    </div>
+    
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // **Constantes JavaScript**
+        const TODOS_INSPECCION = 'TODOS_INSPECCION';
+        const TODAS_UNIDADES = 'TODAS_UNIDADES';
+        const TODOS_ANIOS = 'TODOS_ANIOS';
+        
+        // --- Elementos DOM ---
+        const filterUnidadSelect = document.getElementById('filter-unidad-select'); 
+        const filterAnioSelect = document.getElementById('filter-anio-select'); 
+        const filterInspeccionSelect = document.getElementById('filter-inspeccion-select');
+        const hiddenFilterAnio = document.getElementById('hidden-filter-anio'); 
+        const hiddenFilterUnidad = document.getElementById('hidden-filter-unidad'); 
+        const hiddenFilterInspeccion = document.getElementById('hidden-filter-inspeccion'); 
+        const dataRows = document.querySelectorAll('.data-row');
+        const mobileCards = document.querySelectorAll('.mobile-card');
+        const separatorRows = document.querySelectorAll('.filter-separator');
+        const clearFiltersBtn = document.getElementById('clear-filters-btn');
+
+        // --- Lógica de Selects Híbridos (Desktop) ---
+        const selectInputs = document.querySelectorAll('.select-input');
+        const codeDisplays = document.querySelectorAll('.selected-code');
+
+        // --- Lógica de Selects Híbridos (Móvil) ---
+        const mobileSelectInputs = document.querySelectorAll('.mobile-select-input');
+        const mobileCodeDisplays = document.querySelectorAll('.mobile-selected-code');
+
+        function updateCodeDisplay(selectElement, isMobile = false) {
+            const selectedOption = selectElement.options[selectElement.selectedIndex];
+            const selectedCodeToDisplay = selectedOption.getAttribute('data-codigo');
+            
+            const targetId = selectElement.getAttribute('data-code-target');
+            const codeDisplay = document.getElementById(targetId);
+            
+            if (!codeDisplay) return;
+
+            const selectedColor = selectedOption.getAttribute('data-color') || 'transparent';
+
+            if (selectedCodeToDisplay) { 
+                codeDisplay.style.backgroundColor = selectedColor;
+                codeDisplay.textContent = selectedCodeToDisplay || '--'; 
+                codeDisplay.style.display = 'block';
+                selectElement.classList.add('hidden');
+                if (!isMobile) selectElement.size = 1; 
+            } else {
+                codeDisplay.style.display = 'none';
+                selectElement.classList.remove('hidden');
+            }
+        }
+
+        // Sincronizar cambios entre desktop y móvil
+        function syncSelectChange(selectElement, isMobile = false) {
+            const name = selectElement.getAttribute('name');
+            const value = selectElement.value;
+            
+            // Si es móvil, actualizar el select correspondiente en desktop
+            if (isMobile) {
+                const desktopSelect = document.getElementById(`select-${name}`);
+                if (desktopSelect && desktopSelect.value !== value) {
+                    desktopSelect.value = value;
+                    updateCodeDisplay(desktopSelect, false);
+                }
+            } 
+            // Si es desktop, actualizar el select correspondiente en móvil
+            else {
+                const mobileSelect = document.getElementById(`mobile-select-${name}`);
+                if (mobileSelect && mobileSelect.value !== value) {
+                    mobileSelect.value = value;
+                    updateCodeDisplay(mobileSelect, true);
+                }
+            }
+        }
+
+        // Inicializar selects desktop
+        selectInputs.forEach(selectElement => {
+            selectElement.size = 1; 
+            updateCodeDisplay(selectElement); 
+
+            selectElement.addEventListener('change', function() {
+                this.size = 1; 
+                updateCodeDisplay(this);
+                syncSelectChange(this, false);
+            });
+
+            selectElement.addEventListener('blur', function() {
+                this.size = 1; 
+                updateCodeDisplay(this); 
+            });
+        });
+        
+        codeDisplays.forEach(codeDisplay => {
+            codeDisplay.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-id');
+                const selectElement = document.getElementById(`select-${targetId}`);
+                
+                if (selectElement) {
+                    this.style.display = 'none';
+                    selectElement.classList.remove('hidden');
+                    selectElement.size = 1; 
+                    selectElement.focus(); 
+                }
+            });
+        });
+
+        // Inicializar selects móvil
+        mobileSelectInputs.forEach(selectElement => {
+            updateCodeDisplay(selectElement, true); 
+
+            selectElement.addEventListener('change', function() {
+                updateCodeDisplay(this, true);
+                syncSelectChange(this, true);
+            });
+        });
+        
+        mobileCodeDisplays.forEach(codeDisplay => {
+            codeDisplay.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-id');
+                const selectElement = document.getElementById(`mobile-select-${targetId}`);
+                
+                if (selectElement) {
+                    this.style.display = 'none';
+                    selectElement.classList.remove('hidden');
+                    selectElement.focus(); 
+                }
+            });
+        });
+
+        // --- Lógica de Filtrado Dinámico ---
+        
+        function applyFilters() {
+            const selectedUnidad = filterUnidadSelect.value;
+            const selectedAnio = filterAnioSelect.value; 
+            const selectedInspection = filterInspeccionSelect.value; 
+            
+            // Sincronizar campos ocultos para POST
+            hiddenFilterAnio.value = selectedAnio;
+            hiddenFilterUnidad.value = selectedUnidad;
+            hiddenFilterInspeccion.value = selectedInspection;
+            
+            const unitsVisibility = {}; 
+            
+            // Filtrado para desktop (tabla)
+            dataRows.forEach(row => {
+                const rowUnidad = row.getAttribute('data-unidad');
+                const rowAnio = row.getAttribute('data-anio');
+                const unidadCell = row.querySelector('.unidad-cell');
+                
+                // Resetear celda de Unidad
+                if (unidadCell) {
+                    unidadCell.style.display = 'none';
+                    unidadCell.removeAttribute('rowspan');
+                }
+
+                if (!unitsVisibility[rowUnidad]) {
+                    unitsVisibility[rowUnidad] = { firstVisibleRow: null, count: 0 };
+                }
+
+                // Comprobar condiciones de filtrado
+                const matchUnidad = selectedUnidad === TODAS_UNIDADES || rowUnidad === selectedUnidad;
+                const matchAnio = selectedAnio === TODOS_ANIOS || rowAnio === selectedAnio; 
+                
+                let matchesInspection = true; 
+                
+                if (selectedInspection !== TODOS_INSPECCION) {
+                    const monthSelects = row.querySelectorAll('.select-input');
+                    let rowHasAnyInspection = false;
+                    let rowMatchesSpecificInspection = false;
+
+                    monthSelects.forEach(select => {
+                        const cellValue = select.value; 
+                        if (cellValue) {
+                            rowHasAnyInspection = true;
+                        }
+                        if (cellValue === selectedInspection) {
+                            rowMatchesSpecificInspection = true;
+                        }
+                    });
+
+                    if (selectedInspection === "ANY_INSPECTION") {
+                        matchesInspection = rowHasAnyInspection;
+                    } else if (selectedInspection === "NO_INSPECTION") {
+                        matchesInspection = !rowHasAnyInspection;
+                    } else {
+                        matchesInspection = rowMatchesSpecificInspection;
+                    }
+                }
+                
+                // Mostrar u ocultar fila
+                if (matchUnidad && matchAnio && matchesInspection) {
+                    row.style.display = ''; 
+                    if (!unitsVisibility[rowUnidad].firstVisibleRow) {
+                        unitsVisibility[rowUnidad].firstVisibleRow = row;
+                    }
+                    unitsVisibility[rowUnidad].count++; 
+                } else {
+                    row.style.display = 'none'; 
+                }
+            });
+            
+            // Aplicar rowspan a unidades visibles
+            for (const unidadKey in unitsVisibility) {
+                const unitData = unitsVisibility[unidadKey];
+                
+                if (unitData.count > 0 && unitData.firstVisibleRow) {
+                    const unidadCell = unitData.firstVisibleRow.querySelector('.unidad-cell');
+                    
+                    if (unidadCell) {
+                        unidadCell.setAttribute('rowspan', unitData.count);
+                        unidadCell.style.display = ''; 
+                    }
+                }
+            }
+            
+            // Filtrado para móvil (cartas)
+            mobileCards.forEach(card => {
+                const cardUnidad = card.getAttribute('data-unidad');
+                const cardAnio = card.getAttribute('data-anio');
+                
+                const matchUnidad = selectedUnidad === TODAS_UNIDADES || cardUnidad === selectedUnidad;
+                const matchAnio = selectedAnio === TODOS_ANIOS || cardAnio === selectedAnio; 
+                
+                let matchesInspection = true; 
+                
+                if (selectedInspection !== TODOS_INSPECCION) {
+                    const monthSelects = card.querySelectorAll('.mobile-select-input');
+                    let cardHasAnyInspection = false;
+                    let cardMatchesSpecificInspection = false;
+
+                    monthSelects.forEach(select => {
+                        const cellValue = select.value; 
+                        if (cellValue) {
+                            cardHasAnyInspection = true;
+                        }
+                        if (cellValue === selectedInspection) {
+                            cardMatchesSpecificInspection = true;
+                        }
+                    });
+
+                    if (selectedInspection === "ANY_INSPECTION") {
+                        matchesInspection = cardHasAnyInspection;
+                    } else if (selectedInspection === "NO_INSPECTION") {
+                        matchesInspection = !cardHasAnyInspection;
+                    } else {
+                        matchesInspection = cardMatchesSpecificInspection;
+                    }
+                }
+                
+                // Mostrar u ocultar carta
+                if (matchUnidad && matchAnio && matchesInspection) {
+                    card.style.display = 'block'; 
+                } else {
+                    card.style.display = 'none'; 
+                }
+            });
+            
+            // Mostrar/Ocultar separadores de unidades (solo desktop)
+            separatorRows.forEach(row => {
+                row.style.display = (selectedUnidad === TODAS_UNIDADES) ? '' : 'none';
+            });
+        }
+
+        function clearFilters() {
+            filterUnidadSelect.value = TODAS_UNIDADES;
+            filterAnioSelect.value = TODOS_ANIOS;
+            filterInspeccionSelect.value = TODOS_INSPECCION; 
+            applyFilters();
+        }
+
+        // --- Eventos ---
+        filterUnidadSelect.addEventListener('change', applyFilters);
+        filterAnioSelect.addEventListener('change', applyFilters);
+        filterInspeccionSelect.addEventListener('change', applyFilters);
+        clearFiltersBtn.addEventListener('click', clearFilters);
+        
+        // Aplicar filtros iniciales
+        applyFilters(); 
+    });
+</script>
+{% endblock %}

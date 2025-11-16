@@ -1,0 +1,117 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block titulo %}MASTER{% endblock %}
+
+{% block contenido %}
+    <div class="bg-gray-900 min-h-screen p-8 sm:p-12 font-sans"> 
+
+        <div class="max-w-7xl mx-auto">
+            
+            <h1 class="text-4xl font-extrabold text-white mb-8 text-center tracking-tight sm:text-5xl leading-tight">
+                Comunidad de Propietarios Residencial
+            </h1>
+
+            {# Campo de Búsqueda (Más pequeño y con ID) #}
+            <div class="mb-12 flex justify-center">
+                <div class="relative w-full max-w-sm">
+                    <input type="text" id="searchInput" onkeyup="filterCommunities()" 
+                            placeholder="Buscar CCPP..." 
+                            class="w-full py-2 pl-10 pr-4 bg-gray-800 text-white 
+                                     rounded-xl border border-gray-700 focus:outline-none 
+                                     focus:ring-2 focus:ring-indigo-500 focus:border-transparent 
+                                     placeholder-gray-400 text-base shadow-lg">
+                    <div class="absolute inset-y-0 left-0 flex items-center pl-3">
+                        <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            {# Contenedor de Fichas con ID #}
+            {% if ccpp_listado %}
+                <div id="communityContainer" class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {% for ccpp in ccpp_listado %}
+                    
+                    {# Enlace de la Ficha con clase y atributo de nombre #}
+                    <a href="{% url 'gestion_ccpp' ccpp.id %}" class="community-item block" data-name="{{ ccpp.nombre|lower }}"> 
+                        <div class="bg-gray-800 p-6 rounded-2xl text-center shadow-2xl 
+                                     border border-gray-700 transition duration-500 ease-in-out 
+                                     hover:bg-gray-700 hover:border-indigo-500 hover:shadow-indigo-500/20 
+                                     transform hover:scale-[1.03]"> 
+                            
+                            <div class="flex justify-center mb-5">
+                                <div class="w-28 h-28 rounded-full overflow-hidden border-4 border-indigo-500 
+                                             flex items-center justify-center bg-gray-600 shadow-inner">
+                                    
+                                    {% if ccpp.imagen %}
+                                        <img src="{{ ccpp.imagen.url }}" alt="Logo de {{ ccpp.nombre }}" class="object-cover w-full h-full">
+                                    {% else %}
+                                        <svg class="w-12 h-12 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <h2 class="community-name text-white text-xl font-bold mb-1 truncate whitespace-nowrap overflow-hidden">
+                                {{ ccpp.nombre }}
+                            </h2>
+
+                            <p class="text-indigo-300 text-sm font-medium opacity-80">
+                                {{ ccpp.id_ccpp }}
+                            </p>
+                            
+                            <div class="mt-4">
+                                
+                                <span class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-full 
+                                             text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 
+                                             focus:ring-offset-gray-800 focus:ring-indigo-500 transition duration-150">
+                                    Acceder
+                                </span>
+                            </div>
+                            
+                        </div>
+                    </a>
+
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-20">
+                    <svg class="mx-auto h-12 w-12 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m-9 1V7a2 2 0 012-2h6l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                    </svg>
+                    <h3 class="mt-2 text-xl font-semibold text-white">No hay ninguna CCPP Registrada</h3>
+                </div>
+            {% endif %}
+            
+            <hr class="mt-20 border-t border-gray-800">
+
+        </div>
+        
+    </div>
+
+    {# BLOQUE DE JAVASCRIPT PARA LA FUNCIONALIDAD DE FILTRO (SIN CAMBIOS) #}
+    <script>
+        function filterCommunities() {
+            // 1. Obtener el texto de búsqueda y convertirlo a minúsculas
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase();
+            
+            // 2. Obtener todas las tarjetas (elementos 'a' con la clase 'community-item')
+            const items = document.querySelectorAll('.community-item');
+
+            // 3. Iterar sobre cada tarjeta y verificar si el nombre coincide
+            items.forEach(item => {
+                // Obtenemos el nombre guardado en el atributo 'data-name'
+                const name = item.getAttribute('data-name'); 
+                
+                if (name.includes(filter)) {
+                    // Si el nombre contiene el texto del filtro, mostrar la tarjeta
+                    item.style.display = 'block';
+                } else {
+                    // Si no coincide, ocultar la tarjeta
+                    item.style.display = 'none';
+                }
+            });
+        }
+    </script>
+{% endblock %}

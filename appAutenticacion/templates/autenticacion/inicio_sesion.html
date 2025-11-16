@@ -1,0 +1,123 @@
+{% extends 'base/base.html' %}
+
+{% load static %}
+
+{% block titulo %}MASTER - Inicia Sesión{% endblock %}
+
+{% block contenido %}
+    <body class="bg-gray-900 text-gray-100 min-h-screen antialiased font-sans flex items-center justify-center">
+
+        <main class="w-full max-w-sm mx-auto p-4 sm:p-6">
+            <div class="relative z-10 p-8 rounded-2xl">
+
+                <div class="text-center mb-10">
+                    {# Contenedor del logo con círculo blanco y tamaño MÁXIMO (h-56 w-56) #}
+                    <div class="mx-auto h-56 w-56 rounded-full bg-white p-4 flex items-center justify-center mb-4 shadow-lg">
+                        {# CAMBIO CLAVE: object-cover para que la imagen rellene el círculo y se recorte #}
+                        <img src="{% static 'img/logo.png' %}" alt="Logo MASTER" class="h-full w-full object-cover rounded-full">
+                    </div>
+                    <h1 class="text-3xl font-extrabold text-white tracking-tight">
+                        BIENVENIDO
+                    </h1>
+                </div>
+                
+                <form method="POST" action="{% url 'login' %}">
+                    {% csrf_token %}
+                    
+                    <div class="space-y-6">
+                        
+                        <div class="relative group">
+                            <label for="id_username" class="sr-only">Usuario</label>
+                            <input type="text" name="usuario" id="id_username" 
+                                value="{{ usuario_val|default:'' }}"
+                                placeholder="Usuario"
+                                autocomplete="username"
+                                class="block w-full px-4 py-3 border-0 border-b border-gray-700 bg-transparent text-white placeholder-gray-500 transition duration-300 focus:outline-none focus:border-indigo-400 focus:ring-0 peer text-base">
+                            <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-indigo-400 transition-all duration-300 peer-focus:w-full"></div>
+                            {% if errores.username %}
+                                <p class="mt-2 text-sm text-red-500 font-medium">{{ errores.username|safe }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="relative group mt-6">
+                            <label for="id_password" class="sr-only">Contraseña</label>
+                            <input type="password" name="clave" id="id_password"
+                                value=""
+                                placeholder="Contraseña"
+                                autocomplete="current-password"
+                                class="block w-full px-4 py-3 border-0 border-b border-gray-700 bg-transparent text-white placeholder-gray-500 transition duration-300 focus:outline-none focus:border-indigo-400 focus:ring-0 peer text-base pr-10">
+                            
+                            <div class="absolute bottom-0 left-0 w-0 h-0.5 bg-indigo-400 transition-all duration-300 peer-focus:w-full"></div>
+
+                            <span id="password-toggle" 
+                                class="absolute inset-y-0 right-0 top-0 bottom-0 pr-3 flex items-center text-indigo-400 cursor-pointer hover:text-indigo-400 transition duration-300"
+                                onmousedown="togglePasswordVisibility(true)" 
+                                onmouseup="togglePasswordVisibility(false)"
+                                onmouseleave="togglePasswordVisibility(false)"
+                                ontouchstart="togglePasswordVisibility(true)"
+                                ontouchend="togglePasswordVisibility(false)"
+                                ontouchcancel="togglePasswordVisibility(false)">
+                                <svg id="eye-icon" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </span>
+                            
+                            {% if errores.password %}
+                                <p class="mt-2 text-sm text-red-500 font-medium">{{ errores.password|safe }}</p>
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                    <div class="mt-10">
+                        <button type="submit"
+                            class="w-full inline-flex justify-center py-3 px-4 border border-transparent rounded-lg text-base font-semibold text-gray-900 bg-indigo-400 hover:bg-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:ring-offset-2 focus:ring-offset-gray-900 transition duration-300 ease-in-out transform hover:scale-[1.01] active:scale-[0.99] active:shadow-none">
+                            Iniciar Sesión
+                        </button>
+                    </div>
+
+                    {% if errores.non_field_errors %}
+                        <div class="mt-4 text-center">
+                            <p class="text-sm text-red-500 font-medium">{{ errores.non_field_errors|safe }}</p>
+                        </div>
+                    {% endif %}
+
+                </form>
+
+            </div>
+        </main>
+    </body>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        /**
+         * Función para alternar la visibilidad de la contraseña al presionar (peek-a-boo).
+         */
+        function togglePasswordVisibility(show) {
+            const passwordField = document.getElementById('id_password');
+            const eyeIconContainer = document.getElementById('eye-icon');
+            
+            if (show) {
+                // Muestra la contraseña (input type="text")
+                passwordField.type = 'text';
+                // Cambia el icono a ojo tachado (visible)
+                eyeIconContainer.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7 1.274-4.057 5.064-7 9.542-7 1.776 0 3.492.518 4.965 1.455m-4.965 5.545a3 3 0 11-6 0 3 3 0 016 0zm-2 2L3 3m18 18L3 3"/>';
+            } else {
+                // Oculta la contraseña (input type="password")
+                passwordField.type = 'password';
+                // Restaura el icono del ojo normal (oculto)
+                eyeIconContainer.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>';
+            }
+        }
+    </script>
+    <script>
+  // Si el usuario vuelve atrás, forzar recarga para que se active la validación del servidor
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+      window.location.reload();
+    }
+  });
+</script>
+{% endblock %}
